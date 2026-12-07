@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital learning subscriptions | BISStockholm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* BISStockholm brand book: Libre Caslon (headlines) + Inter (text); Diamond, Brown, Ruby, Burgundy, Emerald, Racing Green, Sapphire, Royal Blue, Beige */
+  :root {
+    --diamond:#F6CE7A; --brown:#3F2F1E; --ruby:#FFC1AD; --burgundy:#3E151C;
+    --emerald:#B0BE89; --green:#182C1E; --sapphire:#BDCDD4; --blue:#151632; --beige:#EBE7DF;
+    --ink:#1a1612; --muted:#5f574d; --line:#d9d3c7; --white:#fff;
+    --serif:'Libre Caslon Text','Libre Caslon Condensed',Georgia,'Times New Roman',serif;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+    --r:14px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:16px/1.55 var(--sans); color:var(--ink); background:var(--beige); -webkit-font-smoothing:antialiased; }
+  h1,h2,h3 { font-family:var(--serif); font-weight:700; letter-spacing:-.02em; line-height:1.08; margin:0; }
+  a { color:inherit; }
+  .sr { position:absolute; left:-9999px; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; border-radius:6px; }
+  .skip { position:absolute; left:12px; top:-60px; background:var(--burgundy); color:var(--ruby); padding:10px 14px; border-radius:8px; z-index:100; }
+  .skip:focus { top:12px; }
+
+  /* header */
+  header.top { background:var(--white); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+  .bar { max-width:1200px; margin:auto; padding:12px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink); }
+  .brand svg { height:52px; width:auto; display:block; }
+  .brand .app { font:600 13px/1.2 var(--sans); color:var(--muted); letter-spacing:.02em; border-left:1px solid var(--line); padding-left:14px; max-width:150px; }
+  .grow { flex:1; }
+  #who { font-size:14px; color:var(--muted); }
+
+  /* buttons */
+  button { font:600 15px/1 var(--sans); letter-spacing:.01em; cursor:pointer; border-radius:999px; border:2px solid var(--burgundy); background:transparent; color:var(--burgundy);
+    padding:13px 22px; min-height:46px; transition:transform .12s, background .15s, color .15s, box-shadow .15s; }
+  button:hover { transform:translateY(-1px); }
+  button:active { transform:translateY(0); }
+  button:disabled { opacity:.5; cursor:default; transform:none; }
+  button.primary { background:var(--burgundy); color:var(--ruby); }
+  button.primary:hover { box-shadow:0 6px 18px rgba(62,21,28,.28); }
+  button.ghost:hover { background:var(--burgundy); color:var(--ruby); }
+  button.mini { padding:7px 12px; min-height:0; font-size:13px; border-width:1px; border-radius:6px; margin:0 6px 4px 0; white-space:nowrap; }
+  button.ok { background:var(--green); border-color:var(--green); color:var(--emerald); }
+  button.no { background:transparent; border-color:var(--burgundy); color:var(--burgundy); }
+  button.small { padding:9px 16px; min-height:38px; font-size:14px; }
+
+  /* landing */
+  .hero { background:var(--diamond); color:var(--brown); }
+  .hero-in { max-width:1200px; margin:auto; padding:72px 24px; display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+  .hero h1 { font-size:clamp(40px,6vw,76px); color:var(--brown); }
+  .hero p.lead { font-size:clamp(17px,2vw,21px); line-height:1.5; max-width:34em; margin:22px 0 30px; color:var(--brown); }
+  .hero .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .hero button.primary { background:var(--brown); border-color:var(--brown); color:var(--diamond); }
+  .hero button.ghost { border-color:var(--brown); color:var(--brown); }
+  .hero button.ghost:hover { background:var(--brown); color:var(--diamond); }
+  .tiles { display:block; max-width:520px; margin-left:auto; }
+  .tiles svg { width:100%; height:auto; display:block; border-radius:var(--r); }
+  .section { max-width:1200px; margin:auto; padding:64px 24px 24px; }
+  .section h2 { font-size:clamp(30px,4vw,46px); color:var(--brown); margin-bottom:10px; }
+  .section .sub { color:var(--muted); max-width:38em; margin:0 0 30px; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { border-radius:var(--r); padding:28px 26px 30px; min-height:250px; display:flex; flex-direction:column; }
+  .step .n { font:700 14px var(--sans); letter-spacing:.12em; text-transform:uppercase; opacity:.85; margin-bottom:auto; }
+  .step h3 { font-size:30px; margin:36px 0 10px; }
+  .step p { margin:0; font-size:15px; line-height:1.55; }
+  .s1 { background:var(--brown); color:var(--diamond); } .s2 { background:var(--burgundy); color:var(--ruby); } .s3 { background:var(--green); color:var(--emerald); }
+  .band { margin:56px auto 0; max-width:1200px; padding:0 24px; }
+  .band-in { background:var(--blue); color:var(--sapphire); border-radius:var(--r); padding:34px; display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  .band-in h3 { font-size:28px; flex:1; min-width:240px; color:var(--sapphire); }
+  .band-in button { border-color:var(--sapphire); background:var(--sapphire); color:var(--blue); }
+  footer { max-width:1200px; margin:64px auto 0; padding:28px 24px 48px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  footer svg { height:44px; width:auto; color:var(--brown); }
+
+  /* admin */
+  #app { display:none; max-width:1200px; margin:auto; padding:32px 24px 56px; }
+  #app h1 { font-size:clamp(30px,4vw,44px); color:var(--brown); }
+  #app .hello { color:var(--muted); margin:6px 0 24px; }
+  .head { display:flex; gap:16px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; margin-bottom:24px; }
+  .head .hello { margin-bottom:0 !important; }
+  .sheetlinks { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  a.btn { display:inline-flex; align-items:center; gap:8px; font:600 15px/1 var(--sans); text-decoration:none; border-radius:999px; border:2px solid var(--green); background:var(--green); color:var(--emerald); padding:13px 22px; min-height:46px; transition:transform .12s, box-shadow .15s; }
+  a.btn:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(24,44,30,.28); }
+  a.btn svg { width:18px; height:18px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:26px; }
+  .card { border-radius:var(--r); padding:18px 20px; }
+  .card b { display:block; font:700 40px/1 var(--serif); margin-bottom:6px; }
+  .card span { font-size:14px; font-weight:500; }
+  .c-wait { background:var(--diamond); color:var(--brown); } .c-act { background:var(--emerald); color:var(--green); }
+  .c-exp { background:#E3D9CF; color:#4a2f27; }
+  .c-soon { background:var(--ruby); color:var(--burgundy); } .c-all { background:var(--sapphire); color:var(--blue); }
+  .tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  .tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; padding:12px 16px; color:var(--muted); background:transparent; min-height:44px; }
+  .tabs button:hover { transform:none; color:var(--burgundy); }
+  .tabs button.on { color:var(--burgundy); border-bottom-color:var(--burgundy); }
+  .tools { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .tools select { width:auto; min-width:220px; }
+  .wrap { background:var(--white); border:1px solid var(--line); border-radius:var(--r); overflow:auto; max-height:72vh; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th { background:var(--burgundy); color:var(--ruby); text-align:left; padding:12px 14px; font-weight:600; position:sticky; top:0; white-space:nowrap; }
+  td { border-bottom:1px solid var(--line); padding:14px; vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  tr:hover td { background:#faf8f3; }
+  .vcard { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:22px 26px; }
+  .mailgrid { display:grid; grid-template-columns:minmax(0,600px) minmax(0,1fr); gap:20px; align-items:start; max-width:1240px; }
+  @media (max-width:980px) { .mailgrid { grid-template-columns:1fr; } }
+  .vgrid { display:grid; grid-template-columns:300px 1fr; gap:20px; align-items:start; }
+  @media (max-width:860px) { .vgrid { grid-template-columns:1fr; } }
+  .vlist { display:flex; flex-direction:column; gap:6px; max-height:520px; overflow:auto; }
+  .vitem { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-weight:600; min-height:0; }
+  .vitem:hover, .vitem.on { background:var(--brown); color:var(--diamond); border-color:var(--brown); }
+  .vitem small { opacity:.7; font-size:13px; }
+  .ventry { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; background:#fcfaf6; }
+  .vrow { display:flex; gap:10px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+  .vlabel { width:84px; font-size:13px; color:var(--muted, #6b6354); font-weight:600; }
+  .vval { flex:1; min-width:160px; background:#f1ece2; padding:8px 11px; border-radius:8px; overflow-wrap:anywhere; }
+  .vval.mono { font-family:ui-monospace,Consolas,monospace; letter-spacing:.3px; }
+  .vtoast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); background:var(--brown); color:var(--diamond); padding:12px 20px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:all .2s; z-index:50; max-width:90vw; }
+  .vtoast.show { opacity:1; transform:translateX(-50%); }
+  .expt { min-width:960px; table-layout:fixed; font-size:14.5px; line-height:1.5; }
+  .expt th, .expt td { white-space:normal; overflow-wrap:anywhere; }
+  .expt td { padding:16px 12px; }
+  .expt th { padding:12px 12px; }
+  .expt td:first-child { white-space:nowrap; }
+  .expt button.mini { white-space:nowrap; }
+  .expt .badge { white-space:normal; line-height:1.35; }
+  .expt .muted { font-size:13px; margin-top:4px; }
+  .expt small.det { display:block; max-width:34ch; }
+  td b { font-weight:600; }
+  .muted { color:var(--muted); font-size:13px; }
+  .badge { display:inline-block; padding:5px 11px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+  .b-New, .b-Forwarded { background:var(--diamond); color:var(--brown); } .b-Approved { background:var(--sapphire); color:var(--blue); }
+  .b-Soon { background:var(--diamond); color:var(--brown); } .b-Ended { background:var(--ruby); color:var(--burgundy); } .b-None { background:#E6E1D8; color:#4a4136; } .b-Ok { background:var(--emerald); color:var(--green); }
+  .b-Active { background:var(--emerald); color:var(--green); } .b-Denied { background:var(--ruby); color:var(--burgundy); }
+  .act { min-width:200px; display:flex; flex-direction:column; gap:8px; }
+  .act .btns { display:flex; gap:8px; }
+  .act label { margin:2px 0 0; font-size:12px; }
+  .empty { padding:48px 20px; text-align:center; color:var(--muted); }
+  .empty .shape { width:56px; height:56px; margin:0 auto 12px; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%233F2F1E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 32l6-16h28l6 16v14H8z' fill='%23F6CE7A'/%3E%3Cpath d='M8 32h14l2 5h8l2-5h14'/%3E%3C/svg%3E"); }
+
+  /* forms + modal */
+  label { display:block; margin:14px 0 5px; font-weight:600; font-size:14px; }
+  input, select, textarea { font:inherit; width:100%; padding:12px 14px; min-height:46px; border:1.5px solid #b9b1a2; border-radius:10px; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:3px solid var(--diamond); border-color:var(--brown); }
+  input[type=checkbox] { accent-color:var(--brown); width:20px; height:20px; min-height:0; flex:none; cursor:pointer; }
+  input[type=checkbox]:focus { outline:none; }
+  input[type=checkbox]:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .pick { display:flex; align-items:center; gap:12px; padding:12px 14px; margin:8px 0; border:1.5px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; font-weight:500; transition:background .12s,border-color .12s; }
+  .pick:hover { border-color:var(--brown); }
+  .pick:has(input:checked) { background:#F7F1E8; border-color:var(--brown); }
+  .pick:has(input:focus-visible) { outline:3px solid var(--blue); outline-offset:2px; }
+  .pick small { display:block; font-weight:400; color:var(--muted, #5b5148); font-size:13px; }
+  .sa { position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:#EBE7DF; overflow:hidden; animation:saIn .18s ease-out; }
+  @keyframes saIn { from { opacity:0 } to { opacity:1 } }
+  .sa-card { position:relative; width:min(420px,88vw); background:none; padding:10px; text-align:center; }
+  .sa-stage { position:relative; height:120px; margin-bottom:6px; }
+  .sa-cow { position:absolute; left:50%; bottom:0; margin-left:-70px; font-size:76px; line-height:1; transform-origin:50% 90%; animation:saThrow 1.1s ease-in-out infinite; }
+  .sa-plane { position:absolute; left:50%; bottom:46px; margin-left:-6px; font-size:34px; line-height:1; animation:saFly 1.1s ease-in infinite; }
+  @keyframes saThrow { 0%,100% { transform:rotate(0) } 35% { transform:rotate(-9deg) } 55% { transform:rotate(7deg) } }
+  @keyframes saFly { 0% { transform:translate(0,6px) rotate(-10deg) scale(.8); opacity:1 } 40% { transform:translate(8px,0) rotate(-10deg) scale(.9); opacity:1 }
+    85% { transform:translate(86px,-52px) rotate(-18deg) scale(1.05); opacity:1 } 100% { transform:translate(110px,-66px) rotate(-18deg) scale(1.05); opacity:0 } }
+  .sa-text { font:700 22px/1.3 var(--serif, Georgia, serif); color:var(--brown); min-height:30px; }
+  .sa-dots span { opacity:0; animation:saDot1 1.8s steps(1,end) infinite; }
+  .sa-dots span:nth-child(2) { animation-name:saDot2; } .sa-dots span:nth-child(3) { animation-name:saDot3; }
+  @keyframes saDot1 { 0% { opacity:1 } 100% { opacity:1 } }
+  @keyframes saDot2 { 0%,33% { opacity:0 } 34%,100% { opacity:1 } }
+  @keyframes saDot3 { 0%,66% { opacity:0 } 67%,100% { opacity:1 } }
+  @media (prefers-reduced-motion: reduce) { .sa-dots span { animation:none; opacity:1; } }
+  .sa-sub { font-size:14px; color:var(--muted); margin-top:4px; min-height:20px; }
+  .sa.done .sa-cow { animation:none; transform:rotate(-12deg); }
+  .sa.done .sa-plane { animation:saGone 1.3s cubic-bezier(.4,0,.8,.4) forwards; }
+  @keyframes saGone { 0% { transform:translate(0,0) rotate(-12deg) scale(1) } 100% { transform:translate(110vw,-70vh) rotate(-20deg) scale(2.4) } }
+  .sa.done { animation:saOut .35s ease-in 1.45s forwards; }
+  @keyframes saOut { to { opacity:0 } }
+  @media (prefers-reduced-motion: reduce) { .sa-cow, .sa-plane, .sa.done .sa-plane { animation:none !important; } .sa.done { animation:saOut .2s ease-in 1.2s forwards; } }
+  .undo { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .undo button { width:100%; min-height:40px; }
+  .pbar { display:flex; flex-direction:column; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+  .pbar .primary { width:100%; min-height:48px; }
+  .psec { display:flex; gap:8px; }
+  .psec button { flex:1; min-height:42px; padding:9px 12px; font-size:14px; line-height:1.25; }
+  @media (max-width:520px) { .psec { flex-direction:column; } }
+  .overlay { position:fixed; inset:0; background:rgba(24,20,16,.55); display:none; align-items:flex-start; justify-content:center; overflow:auto; padding:32px 14px; z-index:40; }
+  .overlay.show { display:flex; }
+  .modal { background:var(--white); border-radius:18px; width:100%; max-width:600px; box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; }
+  .modal-h { background:var(--burgundy); color:var(--ruby); padding:22px 26px; display:flex; gap:14px; align-items:center; }
+  .modal-h svg { height:46px; width:auto; flex:none; }
+  .modal-h h2 { font-size:28px; color:var(--ruby); }
+  .modal-h p { margin:3px 0 0; font-size:14px; opacity:.9; }
+  .modal-b { padding:8px 26px 24px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .actions { margin-top:22px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+  .hint { font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .msg { margin-top:14px; padding:12px 14px; border-radius:10px; display:none; font-size:14px; font-weight:500; }
+  .msg.err { display:block; background:var(--ruby); color:var(--burgundy); }
+  .msg.good { display:block; background:var(--emerald); color:var(--green); }
+
+  /* loading */
+  #busy { position:fixed; inset:0; background:rgba(235,231,223,.82); display:none; align-items:center; justify-content:center; z-index:80; flex-direction:column; gap:8px; }
+  #busy.show { display:flex; }
+  #busy .cow { font-size:68px; animation:ride .8s ease-in-out infinite alternate; }
+  #busy .txt { font:700 24px var(--serif); color:var(--burgundy); }
+  @keyframes ride { from { transform:translateX(-26px) rotate(-8deg); } to { transform:translateX(26px) rotate(8deg); } }
+  @media (prefers-reduced-motion:reduce) { #busy .cow { animation:none; } button, html { transition:none; scroll-behavior:auto; } }
+
+  /* small screens */
+  @media (max-width:880px) {
+    .hero-in { grid-template-columns:1fr; padding:44px 20px; gap:32px; }
+    .steps { grid-template-columns:1fr; } .step { min-height:0; } .step h3 { margin-top:22px; }
+    .brand .app { display:none; } .brand svg { height:44px; }
+    .row2 { grid-template-columns:1fr; }
+    .cards { grid-template-columns:1fr 1fr; } .card b { font-size:32px; }
+    table, thead, tbody, tr, td { display:block; }
+    thead { display:none; }
+    tr { border-bottom:8px solid var(--beige); padding:6px 4px; }
+    td { border:0; padding:6px 14px; }
+    td[data-label]::before { content:attr(data-label); display:block; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+    .wrap { max-height:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- brand logotype (vector, from the BISStockholm brand book) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="crestP" d="M 823.7 244 C 826 244 827.7 245.8 827.7 248.0 L 827.7 585.3 C 827.7 635.7 808.1 683.1 772.6 718.7 C 737.0 754.3 689.7 774 639.3 774 C 589.0 774 541.7 754.3 506.1 718.7 C 470.5 683.1 451 635.7 451 585.3 L 451 248.0 C 451 245.7 452.7 244 455.0 244 Z  M 465.7 509.3 L 465.7 585.3 C 465.7 631.8 483.8 675.4 516.5 708.3 C 547.6 739.4 588.4 757.2 632.0 759.0 L 632.0 509.3 Z  M 646.7 614.0 L 646.7 759.0 C 673.6 757.9 699.4 750.7 722.5 738.0 L 722.5 614.0 Z  M 737.2 614.0 L 737.2 729.0 C 746.0 722.9 754.4 716.0 762.1 708.3 C 788.1 682.3 804.8 649.6 810.6 614.0 Z  M 556.8 605.6 C 559.1 605.6 561.0 606.0 562.7 606.8 C 564.3 607.6 565.6 608.7 566.5 610.1 C 567.5 611.4 567.9 613.0 567.9 614.7 C 567.9 615.9 567.7 617.0 567.2 618.1 C 566.8 619.3 566.1 620.2 565.2 620.9 C 564.9 621.2 564.6 621.4 564.3 621.6 C 564.7 621.9 565.2 622.1 565.7 622.4 C 566.7 623.2 567.6 624.3 568.2 625.5 C 568.8 626.8 569.1 628.2 569.1 629.8 C 569.1 631.7 568.6 633.4 567.6 634.9 C 566.6 636.3 565.2 637.5 563.3 638.3 C 561.5 639.2 559.4 639.6 556.9 639.6 C 554.4 639.6 552.2 639.1 550.4 638.3 C 548.5 637.5 547.1 636.3 546.1 634.9 C 545.1 633.4 544.6 631.7 544.6 629.8 C 544.6 628.2 544.9 626.8 545.5 625.5 C 546.1 624.3 546.9 623.2 548.0 622.4 C 548.5 622.1 549.0 621.8 549.4 621.6 C 549.1 621.4 548.8 621.2 548.5 620.9 C 547.6 620.2 546.9 619.3 546.4 618.1 C 546.0 617.0 545.7 615.9 545.7 614.7 C 545.7 613.0 546.2 611.4 547.1 610.1 L 547.1 610.1 C 548.0 608.7 549.3 607.6 551.0 606.8 C 552.7 606.0 554.6 605.6 556.8 605.6 Z  M 588.4 605.7 C 591.2 605.7 593.8 606.4 596 607.8 C 598.1 609.3 599.9 611.3 601.1 613.8 C 602.4 616.4 603.0 619.3 603.0 622.6 C 603.0 625.9 602.4 628.9 601.1 631.4 C 599.9 634.0 598.2 636.0 596.0 637.4 C 593.8 638.9 591.3 639.6 588.5 639.6 C 585.7 639.6 583.1 638.8 581.0 637.4 C 578.8 635.9 577.0 633.9 575.8 631.4 C 574.5 628.8 573.9 625.8 573.9 622.6 C 573.9 619.3 574.5 616.4 575.8 613.8 L 575.7 613.8 C 577.0 611.3 578.7 609.3 580.9 607.8 C 583.1 606.4 585.5 605.7 588.4 605.7 Z  M 509.5 606.2 L 509.5 639.0 L 500.4 639.0 L 500.4 613.8 L 494.3 613.8 L 494.3 606.2 Z  M 528.4 605.7 C 530.8 605.7 533 606.2 534.9 607.2 C 536.8 608.2 538.3 609.6 539.4 611.3 C 540.5 613.0 541.1 615.0 541.1 617.2 C 541.1 619.7 540.2 622.3 538.4 625.0 L 528.9 639.0 L 518.6 639.0 L 526.4 628.2 C 524.6 628.1 522.9 627.7 521.3 626.8 C 519.6 625.8 518.2 624.5 517.2 622.8 C 516.1 621.1 515.6 619.2 515.6 617.2 C 515.6 615.0 516.2 613.0 517.3 611.3 L 517.3 611.3 C 518.5 609.6 520.0 608.2 521.9 607.2 C 523.8 606.2 525.9 605.7 528.4 605.7 Z  M 556.8 624.6 C 556.1 624.6 555.4 624.8 554.8 625.1 C 554.2 625.5 553.8 625.9 553.4 626.5 C 553.1 627.1 552.9 627.7 552.9 628.5 C 552.9 629.2 553.1 629.9 553.4 630.5 C 553.8 631.0 554.2 631.5 554.8 631.9 C 555.4 632.2 556.1 632.4 556.8 632.4 C 557.6 632.4 558.3 632.2 558.9 631.9 C 559.5 631.5 559.9 631.1 560.3 630.5 C 560.6 629.9 560.8 629.2 560.8 628.5 C 560.8 627.7 560.6 627.1 560.3 626.5 C 559.9 625.9 559.5 625.5 558.9 625.1 C 558.3 624.8 557.6 624.6 556.8 624.6 Z  M 588.4 613.5 C 587.3 613.5 586.3 613.8 585.5 614.6 C 584.7 615.3 584.1 616.3 583.7 617.6 L 583.7 617.7 C 583.3 619.0 583.1 620.6 583.1 622.6 C 583.1 624.5 583.3 626.2 583.7 627.5 C 584.1 628.9 584.7 629.9 585.5 630.7 C 586.4 631.4 587.3 631.8 588.5 631.8 C 589.6 631.8 590.6 631.4 591.4 630.7 C 592.2 630.0 592.8 628.9 593.2 627.6 C 593.6 626.2 593.8 624.6 593.8 622.6 C 593.8 620.7 593.6 619.0 593.2 617.7 C 592.8 616.3 592.2 615.3 591.4 614.6 C 590.5 613.8 589.6 613.5 588.4 613.5 Z  M 528.3 612.9 C 527.5 612.9 526.7 613.1 526.1 613.5 C 525.4 613.9 524.9 614.4 524.5 615.1 C 524.1 615.8 524.0 616.6 524.0 617.5 C 524.0 618.3 524.2 619.1 524.5 619.8 C 524.9 620.5 525.4 621.0 526.1 621.4 C 526.7 621.8 527.5 622.0 528.3 622.0 C 529.2 622.0 529.9 621.8 530.6 621.4 C 531.3 621.0 531.8 620.5 532.1 619.8 C 532.5 619.1 532.7 618.3 532.7 617.5 C 532.7 616.6 532.5 615.8 532.1 615.1 C 531.8 614.4 531.3 613.9 530.6 613.5 C 529.9 613.1 529.2 612.9 528.3 612.9 Z  M 556.9 612.8 C 556.0 612.8 555.3 613.1 554.7 613.6 L 554.7 613.7 C 554.1 614.2 553.8 615.0 553.8 615.8 C 553.8 616.6 554.1 617.4 554.7 618 C 555.3 618.5 556.0 618.8 556.9 618.8 C 557.7 618.8 558.4 618.6 559.0 618.0 C 559.6 617.5 559.8 616.8 559.8 615.9 C 559.8 615.0 559.6 614.3 559.0 613.7 C 558.5 613.1 557.7 612.8 556.9 612.8 Z  M 646.7 509.4 L 646.7 599.3 L 722.5 599.3 L 722.5 509.4 Z  M 737.2 509.3 L 737.2 599.3 L 812.4 599.3 C 812.8 594.7 813.0 590.0 813.0 585.3 L 813.0 585.3 L 813.0 509.3 Z  M 543.1 558.1 C 545.6 558.1 547.8 558.5 549.9 559.3 C 552.0 560.1 553.8 561.2 555.2 562.6 L 549.4 568.4 C 548.4 567.4 547.3 566.7 546.3 566.2 C 545.3 565.7 544.2 565.5 543.0 565.5 C 542.1 565.5 541.3 565.7 540.7 566.0 C 540.2 566.3 539.9 566.7 539.9 567.3 C 539.9 568.0 540.2 568.5 540.7 568.9 C 541.3 569.4 542.0 569.7 542.9 570.1 C 543.8 570.4 544.8 570.8 545.9 571.1 C 547.0 571.5 548.1 571.9 549.1 572.4 C 550.2 572.9 551.2 573.6 552.1 574.4 C 553.0 575.1 553.8 576.1 554.3 577.3 C 554.8 578.5 555.1 579.9 555.1 581.5 C 555.1 584.9 553.9 587.5 551.6 589.3 C 549.2 591.1 545.8 592.1 541.5 592.1 C 538.7 592.1 536.3 591.6 534.2 590.8 C 532.1 590.0 530.2 588.7 528.5 586.9 L 534.2 581.2 C 535.4 582.3 536.7 583.2 538.0 583.8 C 539.3 584.4 540.8 584.7 542.3 584.7 C 543.5 584.7 544.5 584.5 545.1 584.1 L 545.1 584.1 C 545.8 583.7 546.1 583.2 546.1 582.5 C 546.1 581.8 545.8 581.3 545.3 580.8 C 544.7 580.4 544.0 580.0 543.1 579.6 C 542.1 579.2 541.2 578.9 540.1 578.5 C 539.0 578.1 537.9 577.7 536.8 577.2 C 535.7 576.7 534.8 576.0 533.9 575.3 C 532.9 574.5 532.2 573.6 531.7 572.5 C 531.1 571.4 530.8 570.0 530.8 568.4 C 530.8 566.2 531.3 564.4 532.4 562.9 C 533.4 561.3 534.8 560.1 536.6 559.3 C 538.5 558.5 540.7 558.1 543.1 558.1 Z  M 593.7 581.8 C 595.1 581.8 596.3 582.3 597.3 583.3 C 598.2 584.3 598.7 585.5 598.7 587.0 C 598.7 588.4 598.2 589.6 597.3 590.6 C 596.3 591.6 595.1 592.0 593.7 592.0 C 592.3 592.0 591.1 591.6 590.1 590.6 C 589.2 589.6 588.7 588.4 588.7 587.0 C 588.7 585.5 589.2 584.3 590.1 583.3 C 591.1 582.3 592.3 581.8 593.7 581.8 Z  M 524.3 558.7 L 524.3 566.3 L 508.8 566.3 L 508.8 571.0 L 522.9 571.0 L 522.9 578.5 L 508.8 578.5 L 508.8 583.8 L 524.6 583.8 L 524.6 591.5 L 499.6 591.5 L 499.6 558.7 Z  M 587.6 558.7 L 587.6 566.5 L 577.7 566.5 L 577.7 591.5 L 568.5 591.5 L 568.5 566.5 L 558.7 566.5 L 558.7 558.7 Z  M 542.8 394.3 L 508.7 445.0 L 472.6 494.6 L 541.5 494.6 L 541.5 452.7 L 542.9 394.3 Z  M 556.2 452.7 L 556.2 494.6 L 625.0 494.6 L 588.9 445.0 L 588.9 445.0 L 554.8 394.3 Z  M 646.7 258.7 L 646.7 494.6 L 813.0 494.6 L 813.0 258.7 Z  M 737.2 269.2 L 737.2 284.0 C 759.9 287.5 777.4 307.2 777.4 331.0 C 777.4 349.4 766.9 363.9 751.5 371 C 769.8 378.4 782.5 395.2 782.5 416.5 C 782.5 443.1 762.8 465.1 737.2 468.7 L 737.2 483.5 L 722.5 483.5 L 722.5 468.7 C 696.9 465.1 677.2 443.1 677.2 416.5 C 677.2 395.2 689.9 378.4 708.2 371 C 692.8 363.9 682.3 349.4 682.3 331.0 C 682.3 307.3 699.8 287.5 722.5 284.0 L 722.5 269.2 Z  M 503.6 383.8 L 465.7 383.8 L 465.7 479 L 497.5 435.3 L 536.0 383.3 Z  M 600.2 435.3 L 632.0 478.9 L 632.0 383.8 L 594.1 383.8 L 561.7 383.3 Z  M 737.2 453.8 C 754.6 450.3 767.8 435.0 767.8 416.5 C 767.8 398.1 754.6 382.7 737.2 379.3 Z  M 722.5 379.3 C 705.1 382.7 691.9 398.1 691.9 416.5 C 691.9 435.0 705.1 450.3 722.5 453.8 Z  M 465.7 369.4 L 503.6 369.4 L 536.0 369.9 L 497.5 317.9 L 465.7 274.2 Z  M 600.2 317.9 L 561.7 369.9 L 594.1 369.4 L 632.0 369.4 L 632.0 274.2 Z  M 737.2 363.0 C 751.8 359.6 762.6 346.6 762.6 331.0 C 762.6 315.4 751.8 302.4 737.2 299.0 Z  M 722.5 299.0 C 707.9 302.4 697.1 315.4 697.1 331.0 L 697.1 331.7 C 697.4 346.9 708.2 359.7 722.5 363.0 Z  M 472.8 258.7 L 508.8 308.2 L 542.9 358.9 L 541.5 300.5 L 541.5 258.7 Z  M 556.2 258.7 L 556.2 300.5 L 554.8 358.9 L 588.9 308.2 L 624.9 258.7 Z"/>
+    <path id="wordP" d="M 1103.2 592.6 C 1114.2 592.6 1122.8 597.7 1127.0 606.1 L 1126.8 606.5 L 1114.5 612.4 L 1114.2 612.4 C 1111.7 608.4 1108 606.2 1103.2 606.2 C 1095.1 606.2 1089.9 612.7 1089.9 620.5 C 1089.9 628.2 1095.1 634.7 1103.2 634.7 C 1108.0 634.7 1111.9 632.4 1114.5 628.0 L 1114.8 627.9 L 1114.8 627.9 L 1127.3 633.9 L 1127.5 634.2 C 1122.8 643.3 1114.2 648.5 1103.2 648.5 C 1087.1 648.5 1075.2 635.9 1075.2 620.5 C 1075.2 605.1 1087.1 592.6 1103.2 592.6 Z  M 1039.1 592.5 C 1055.2 592.5 1067.6 604.8 1067.6 620.5 C 1067.6 636.1 1055.2 648.5 1039.1 648.5 C 1023.1 648.5 1010.7 636.1 1010.7 620.5 C 1010.7 604.8 1023.1 592.5 1039.1 592.5 Z  M 1284.5 592.5 C 1300.6 592.5 1313.0 604.8 1313.0 620.5 C 1313.0 636.1 1300.6 648.5 1284.5 648.5 C 1268.5 648.5 1256.1 636.1 1256.1 620.5 C 1256.1 604.8 1268.5 592.5 1284.5 592.5 Z  M 937.7 569.7 C 950.9 569.7 960.3 576.6 964 585.6 L 963.7 586 L 950.5 592.1 L 950.1 592.0 C 948.1 587.1 944.0 583.1 937.1 583.1 C 931.1 583.1 927.6 586.7 927.6 591.0 C 927.6 595.3 931.8 598.0 937.4 599.5 L 944.2 601.2 L 944.1 601.2 C 957.0 604.4 965.9 610.3 965.9 624.0 C 965.9 637.7 954.8 648.4 938.2 648.4 C 923.0 648.4 912.1 640.5 908.1 628.9 L 908.3 628.6 L 922.1 621.9 L 922.4 621.9 C 924.0 628.4 929.9 634.2 938.6 634.2 C 946.1 634.2 950.3 630.2 950.3 624.8 C 950.3 619.8 946.5 617.4 940.3 615.9 L 933.2 614.2 C 919.2 611.0 911.8 604.2 911.8 592.3 C 911.8 579.7 922.8 569.7 937.7 569.7 Z  M 994.3 575.0 L 994.3 594.2 L 1002.9 594.2 L 1002.9 606.6 L 994.3 606.6 L 994.3 646.8 L 979.7 646.8 L 979.7 606.6 L 971.6 606.6 L 971.6 594.2 L 979.7 594.2 L 979.7 575.0 Z  M 1209.9 569.1 L 1209.9 602.0 C 1213.3 595.9 1219.7 592.9 1226.3 592.9 C 1237.6 592.9 1246.0 600.8 1246.0 612.1 L 1246.0 646.8 L 1231.3 646.8 L 1231.3 617.5 C 1231.3 610.8 1227.0 606.6 1220.8 606.6 C 1214.6 606.6 1209.9 610.8 1209.9 617.8 L 1209.9 646.8 L 1195.3 646.8 L 1195.3 569.1 Z  M 1338 569.1 L 1338 646.8 L 1323.3 646.8 L 1323.3 569.1 Z  M 1150.4 569.1 L 1150.4 614.7 L 1150.9 614.7 L 1169.0 594.2 L 1186.6 594.2 L 1164.9 618.6 L 1188.2 646.8 L 1169.9 646.8 L 1150.9 623.1 L 1150.4 623.1 L 1150.4 646.8 L 1135.7 646.8 L 1135.7 569.1 Z  M 1413.5 592.7 C 1424.5 592.7 1432.1 600.8 1432.1 611.9 L 1432.1 646.8 L 1417.4 646.8 L 1417.4 616.6 C 1417.4 610.4 1413.8 606.5 1408.2 606.5 C 1402.9 606.5 1398.9 610.6 1398.9 616.7 L 1398.9 646.8 L 1384.6 646.8 L 1384.6 616.6 C 1384.6 610.5 1381.0 606.5 1375.5 606.5 C 1370.0 606.5 1366.1 610.6 1366.1 616.7 L 1366.1 646.8 L 1351.4 646.8 L 1351.4 594.1 L 1365.7 594.1 L 1365.7 602.3 C 1368.5 596.7 1374.8 592.7 1381.7 592.7 C 1388.6 592.7 1394.2 596.3 1397.1 602.7 C 1400.3 596.9 1405.5 592.7 1413.5 592.7 Z  M 1039.1 606.2 C 1031.2 606.2 1025.4 612.6 1025.4 620.5 C 1025.4 628.3 1031.2 634.7 1039.1 634.7 C 1046.9 634.7 1052.9 628.3 1052.9 620.5 C 1052.9 612.6 1047.1 606.2 1039.1 606.2 Z  M 1284.5 606.2 C 1276.6 606.2 1270.8 612.6 1270.8 620.5 C 1270.8 628.3 1276.6 634.7 1284.5 634.7 C 1292.3 634.7 1298.3 628.3 1298.3 620.5 C 1298.3 612.6 1292.5 606.2 1284.5 606.2 Z  M 1186.7 594.2 L 1186.6 594.2 L 1186.7 594.1 Z  M 1002.2 493.3 C 1013.2 493.3 1021.8 498.4 1026.0 506.9 L 1025.8 507.2 L 1013.5 513.1 L 1013.2 513.1 C 1010.7 509.1 1006.9 507 1002.2 507 L 1002.2 507.0 C 994.1 507.0 988.8 513.5 988.8 521.2 C 988.8 529.0 994.1 535.4 1002.2 535.4 C 1007.0 535.4 1010.9 533.2 1013.5 528.8 L 1013.8 528.6 L 1026.3 534.6 L 1026.5 534.9 C 1021.8 544.0 1013.2 549.2 1002.2 549.2 C 986.1 549.2 974.2 536.6 974.2 521.2 C 974.2 505.8 986.1 493.3 1002.2 493.3 Z  M 1124.0 493.2 C 1140.0 493.2 1152.4 505.5 1152.4 521.2 C 1152.4 536.8 1139.9 549.2 1124.0 549.2 C 1108.0 549.2 1095.6 536.8 1095.6 521.2 C 1095.6 505.5 1108.0 493.2 1124.0 493.2 Z  M 1188.5 493.2 C 1204.5 493.2 1216.9 505.5 1216.9 521.2 C 1216.9 536.8 1204.5 549.2 1188.5 549.2 C 1172.5 549.2 1160.1 536.8 1160.1 521.2 C 1160.1 505.5 1172.5 493.2 1188.5 493.2 Z  M 1306.2 493.2 C 1322.2 493.2 1334.6 505.5 1334.6 521.2 C 1334.6 536.8 1322.1 549.2 1306.2 549.2 C 1290.1 549.2 1277.8 536.8 1277.8 521.2 C 1277.8 505.5 1290.1 493.2 1306.2 493.2 Z  M 937.7 470.4 C 950.9 470.4 960.3 477.3 964 486.3 L 963.7 486.7 L 950.5 492.8 L 950.1 492.7 C 948.1 487.8 944.0 483.9 937.1 483.9 C 931.1 483.9 927.6 487.4 927.6 491.7 C 927.6 496.1 931.8 498.7 937.4 500.3 L 944.2 501.9 L 944.1 501.9 C 957.0 505.1 965.9 511.1 965.9 524.8 C 965.9 538.5 954.8 549.1 938.2 549.1 C 923.0 549.1 912.1 541.2 908.1 529.6 L 908.3 529.3 L 922.1 522.6 L 922.4 522.6 C 924.0 529.2 929.9 534.9 938.6 534.9 C 946.1 534.9 950.3 530.9 950.3 525.5 C 950.3 520.5 946.5 518.2 940.3 516.7 L 933.2 514.9 C 919.2 511.7 911.8 504.9 911.8 493.0 C 911.8 480.4 922.8 470.4 937.7 470.4 Z  M 1049.4 469.9 L 1049.4 502.8 C 1052.7 496.6 1059.2 493.6 1065.7 493.6 C 1077.0 493.6 1085.4 501.6 1085.4 512.8 L 1085.4 547.5 L 1085.4 547.5 L 1070.8 547.5 L 1070.8 518.2 C 1070.8 511.5 1066.5 507.3 1060.2 507.3 C 1054.0 507.3 1049.4 511.5 1049.4 518.5 L 1049.4 547.5 L 1034.7 547.5 L 1034.7 469.9 Z  M 1368.4 469.0 C 1374.1 469.0 1378.2 470.5 1380.2 472.3 L 1380.3 472.7 L 1374.9 482.9 L 1374.6 483.0 C 1373.6 482.4 1372.1 481.9 1370.1 481.9 C 1365.4 481.9 1362.9 485.0 1362.9 490.6 L 1362.9 494.9 L 1373.0 494.9 L 1373.0 507.3 L 1362.9 507.3 L 1362.9 547.5 L 1348.2 547.5 L 1348.2 507.3 L 1340.5 507.3 L 1340.5 494.9 L 1348.2 494.9 L 1348.2 490.1 C 1348.2 476.7 1356.3 469.0 1368.4 469.0 Z  M 1241.9 469.9 L 1241.9 547.5 L 1227.3 547.5 L 1227.3 469.9 Z  M 1188.5 507.0 C 1180.5 507.0 1174.7 513.3 1174.7 521.2 C 1174.7 529.1 1180.5 535.4 1188.5 535.4 C 1196.3 535.4 1202.3 529.1 1202.3 521.2 C 1202.3 513.3 1196.5 507.0 1188.5 507.0 Z  M 1124.0 507 C 1116.0 507 1110.2 513.3 1110.2 521.2 C 1110.2 529.0 1116.2 535.4 1124.0 535.4 C 1131.8 535.4 1137.8 529.0 1137.8 521.2 C 1137.8 513.3 1131.8 507 1124.0 507 Z  M 1306.2 507 C 1298.2 507 1292.4 513.3 1292.4 521.2 C 1292.4 529.0 1298.4 535.4 1306.2 535.4 C 1313.9 535.4 1320.0 529.0 1320.0 521.2 C 1320.0 513.3 1314.0 507 1306.2 507 Z  M 1069.5 449.9 L 1069.5 449.9 C 1069.5 449.9 1069.5 449.9 1069.5 449.9 C 1069.5 449.9 1069.5 449.9 1069.5 449.9 Z  M 1373.9 394.0 C 1390.0 394.0 1402.4 406.3 1402.4 421.9 C 1402.4 437.5 1389.9 449.9 1373.9 449.9 C 1357.9 449.9 1345.5 437.5 1345.5 421.9 C 1345.5 406.2 1357.9 394.0 1373.9 394.0 Z  M 1068.8 394.0 C 1086.9 394.0 1097.4 408.6 1095.1 426.3 L 1055.9 426.3 C 1057.6 433.3 1062.9 437.2 1069.8 437.2 C 1076.0 437.2 1080.0 433.9 1081.9 430.2 L 1082.2 430.1 L 1094.0 435.9 L 1094.2 436.2 C 1089.2 445.3 1080.5 449.9 1069.5 449.9 C 1053.1 449.9 1041.9 437.4 1041.9 422.0 C 1041.9 406.6 1053.0 394.0 1068.8 394.0 Z  M 1236.0 394.5 C 1238.5 394.5 1241.0 394.9 1243.5 395.8 C 1245.9 396.8 1248.1 398.1 1250.0 399.8 C 1251.5 401.1 1252.7 402.7 1253.5 404.5 L 1253.5 395.6 L 1267.4 395.6 L 1267.4 448.2 L 1253.5 448.2 L 1253.5 439.3 C 1252.2 442.1 1250.0 444.5 1247.0 446.2 C 1243.6 448.3 1239.9 449.3 1236.0 449.3 C 1231.2 449.3 1226.9 448.1 1223.1 445.7 C 1219.3 443.3 1216.3 439.9 1214.2 435.7 C 1212.2 431.5 1211.1 426.9 1211.1 421.9 C 1211.1 416.9 1212.2 412.3 1214.2 408.1 C 1216.3 403.9 1219.3 400.6 1223.1 398.2 C 1226.9 395.7 1231.2 394.5 1236.0 394.5 Z  M 1498.4 394.5 C 1500.9 394.5 1503.4 394.9 1505.9 395.8 C 1508.4 396.8 1510.6 398.1 1512.5 399.8 C 1513.9 401.1 1515.1 402.7 1516.0 404.5 L 1516.0 395.6 L 1529.8 395.6 L 1529.8 448.2 L 1516.0 448.2 L 1516.0 439.3 C 1514.6 442.1 1512.4 444.5 1509.4 446.2 C 1506.0 448.3 1502.3 449.3 1498.4 449.3 C 1493.6 449.3 1489.3 448.1 1485.5 445.7 C 1481.7 443.3 1478.7 439.9 1476.7 435.7 C 1474.6 431.5 1473.5 426.9 1473.5 421.9 C 1473.5 416.9 1474.6 412.3 1476.7 408.1 C 1478.8 403.9 1481.7 400.6 1485.5 398.2 C 1489.3 395.7 1493.6 394.5 1498.4 394.5 Z  M 1181.3 394.3 C 1192.6 394.3 1201.0 402.3 1201.0 413.5 L 1201.0 448.2 L 1186.3 448.2 L 1186.3 418.9 C 1186.3 412.2 1182.2 408.0 1175.8 408.0 C 1169.6 408.0 1164.9 412.2 1164.9 419.2 L 1164.9 448.2 L 1150.3 448.2 L 1150.3 395.6 L 1164.6 395.6 L 1164.6 403.9 C 1167.8 397.5 1174.5 394.3 1181.3 394.3 Z  M 1443.7 394.3 C 1455.0 394.3 1463.4 402.3 1463.4 413.5 L 1463.4 448.2 L 1448.7 448.2 L 1448.7 418.9 C 1448.7 412.2 1444.7 408.0 1438.2 408.0 C 1432.1 408.0 1427.3 412.2 1427.3 419.2 L 1427.3 448.2 L 1412.7 448.2 L 1412.7 395.6 L 1427.0 395.6 L 1427.0 403.9 C 1430.2 397.5 1436.9 394.3 1443.7 394.3 Z  M 1025.5 376.4 L 1025.5 395.6 L 1034.0 395.6 L 1034.0 408.0 L 1025.5 408.0 L 1025.5 448.2 L 1010.8 448.2 L 1010.8 408.0 L 1002.7 408.0 L 1002.7 395.6 L 1010.8 395.6 L 1010.8 376.4 Z  M 1133.3 394.7 C 1137.7 394.7 1140.9 396.0 1143.2 398.0 L 1143.2 398.3 L 1137.1 410.4 L 1136.9 410.5 C 1135.5 409.6 1133.7 409.1 1131.1 409.1 C 1122.8 409.1 1120.2 417 1120.2 426.2 L 1120.2 448.2 L 1105.6 448.2 L 1105.6 395.6 L 1119.9 395.6 L 1119.9 404.6 C 1122.2 398.8 1126.6 394.7 1133.3 394.7 Z  M 929.2 372.7 L 929.2 448.2 L 913.7 448.2 L 913.7 372.7 Z  M 974.6 394.3 C 985.9 394.3 994.3 402.3 994.3 413.5 L 994.3 448.2 L 979.7 448.2 L 979.7 418.9 L 979.7 418.9 C 979.7 412.2 975.6 408.0 969.1 408.0 C 963.0 408.0 958.3 412.2 958.3 419.2 L 958.3 448.2 L 943.6 448.2 L 943.6 395.6 L 958 395.6 L 958 403.9 C 961.2 397.5 967.9 394.3 974.6 394.3 Z  M 1301.0 376.4 L 1301.0 395.6 L 1309.5 395.6 L 1309.5 408.0 L 1301.0 408.0 L 1301.0 448.2 L 1286.4 448.2 L 1286.4 408.0 L 1278.3 408.0 L 1278.3 395.6 L 1286.4 395.6 L 1286.4 376.4 Z  M 1335.0 395.6 L 1335.0 448.2 L 1320.4 448.2 L 1320.4 395.6 Z  M 1558 370.6 L 1558 448.2 L 1543.3 448.2 L 1543.3 370.6 Z  M 1373.9 407.7 C 1366.0 407.7 1360.1 414.0 1360.1 421.9 C 1360.1 429.8 1366.2 436.1 1373.9 436.1 C 1381.7 436.1 1387.7 429.8 1387.7 421.9 C 1387.7 414.0 1381.8 407.7 1373.9 407.7 Z  M 1239.4 408.0 C 1236.9 408.0 1234.5 408.6 1232.4 409.8 C 1230.3 411.0 1228.6 412.7 1227.5 414.8 C 1226.3 417 1225.8 419.3 1225.8 421.9 C 1225.8 424.5 1226.4 426.8 1227.5 429 C 1228.7 431.1 1230.4 432.8 1232.4 434.0 C 1234.5 435.3 1236.8 435.9 1239.4 435.9 C 1242.1 435.9 1244.4 435.3 1246.5 434.0 C 1248.5 432.8 1250.1 431.1 1251.3 429 L 1251.4 429 C 1252.5 426.8 1253.1 424.5 1253.1 421.9 C 1253.1 419.3 1252.5 417 1251.4 414.8 C 1250.2 412.7 1248.6 411.0 1246.6 409.8 C 1244.5 408.6 1242.0 408.0 1239.4 408.0 Z  M 1501.9 408.0 C 1499.3 408.0 1496.9 408.6 1494.8 409.8 C 1492.7 411.0 1491.1 412.7 1489.9 414.8 C 1488.8 417 1488.2 419.3 1488.2 421.9 C 1488.2 424.5 1488.8 426.8 1490.0 429 C 1491.2 431.1 1492.8 432.8 1494.9 434.0 C 1496.9 435.3 1499.2 435.9 1501.9 435.9 C 1504.5 435.9 1506.9 435.3 1508.9 434.0 C 1510.9 432.8 1512.6 431.1 1513.8 429 L 1513.8 429 C 1515.0 426.8 1515.6 424.5 1515.6 421.9 C 1515.6 419.3 1515.0 417 1513.8 414.8 C 1512.7 412.7 1511.1 411.0 1509.0 409.8 C 1506.9 408.6 1504.4 408.0 1501.9 408.0 Z  M 1068.5 406.4 C 1062.4 406.4 1058.1 409.9 1056.4 415.9 L 1081.2 415.9 C 1079.6 409.9 1075.1 406.4 1068.5 406.4 Z  M 1150.3 395.6 L 1150.2 395.6 L 1150.3 395.6 Z  M 1327.8 371.3 C 1332.8 371.3 1336.8 375.3 1336.8 380.1 C 1336.8 384.8 1332.8 388.7 1327.8 388.7 C 1322.8 388.7 1318.8 384.9 1318.8 380.1 C 1318.8 375.2 1322.9 371.3 1327.8 371.3 Z  M 1138.6 294.6 C 1150.7 294.6 1157.0 301.5 1158.9 306.9 L 1158.8 307.2 L 1147.3 311.7 L 1147.1 311.7 C 1145.8 308.5 1143.0 305.9 1138.4 305.9 C 1134.5 305.9 1132.5 308.1 1132.5 310.4 C 1132.5 313.2 1135.3 314.4 1138.4 315.2 L 1143.8 316.5 C 1152.4 318.4 1160.0 322.2 1160.0 332.8 C 1160.0 343.3 1151.4 350.8 1138.8 350.8 L 1138.8 350.8 C 1126.9 350.8 1118.9 345.1 1116.2 336.7 L 1116.4 336.3 L 1128.1 331.3 L 1128.4 331.4 C 1129.6 335.5 1133.6 338.9 1138.8 338.9 C 1143.5 338.9 1145.9 336.8 1145.9 333.7 C 1145.9 330.7 1143.3 329.5 1139.7 328.8 L 1134.0 327.4 C 1123.0 324.8 1118.4 319.8 1118.4 311.5 C 1118.4 302.1 1126.6 294.6 1138.6 294.6 Z  M 943.8 273.5 C 957.3 273.5 966.4 282.1 966.4 292.8 C 966.4 300.3 962.4 306.0 955.9 308.7 C 964.2 311.3 970.2 318.1 970.2 327.0 C 970.2 339.4 960.4 348.9 946.1 348.9 L 913.7 348.9 L 913.7 273.5 Z  M 1008.1 295.4 C 1012.4 295.4 1015.7 296.7 1017.9 298.7 L 1017.9 299.0 L 1011.9 311.1 L 1011.7 311.2 C 1010.3 310.3 1008.4 309.8 1005.9 309.8 C 997.6 309.8 995.0 317.7 995.0 326.9 L 995.0 326.9 L 995.0 348.9 L 980.3 348.9 L 980.3 296.3 L 994.7 296.3 L 994.7 305.4 C 996.9 299.5 1001.3 295.4 1008.1 295.4 Z  M 1039.7 296.3 L 1039.7 348.9 L 1025.0 348.9 L 1025.0 296.3 Z  M 1073.3 277.1 L 1073.3 296.3 L 1081.8 296.3 L 1081.8 308.7 L 1073.3 308.7 L 1073.3 348.9 L 1058.6 348.9 L 1058.6 308.7 L 1050.5 308.7 L 1050.5 296.3 L 1058.6 296.3 L 1058.6 277.1 Z  M 1107.3 296.3 L 1107.3 348.9 L 1092.6 348.9 L 1092.6 296.3 Z  M 1184.6 271.3 L 1184.6 304.2 C 1187.9 298.0 1194.4 295.0 1201.0 295.0 C 1212.3 295.0 1220.7 303.0 1220.7 314.2 L 1220.7 348.9 L 1206.0 348.9 L 1206.0 319.6 C 1206.0 312.9 1201.7 308.7 1195.5 308.7 C 1189.2 308.7 1184.6 312.9 1184.6 319.9 L 1184.6 319.9 L 1184.6 348.9 L 1170.0 348.9 L 1170.0 271.3 Z  M 928.9 316.5 L 928.9 335.5 L 944.1 335.5 C 949.6 335.5 954.5 332.5 954.5 326.1 C 954.5 319.6 949.6 316.5 944.0 316.5 Z  M 928.9 286.7 L 928.9 286.7 L 928.9 304.0 L 941.7 304.0 C 946.7 304.0 951.2 300.9 951.2 295.2 C 951.2 289.5 946.5 286.7 941.6 286.7 Z  M 1032.5 272.0 C 1037.4 272.0 1041.4 276.0 1041.4 280.8 C 1041.4 285.5 1037.4 289.4 1032.5 289.4 C 1027.4 289.4 1023.4 285.6 1023.4 280.8 C 1023.4 275.9 1027.5 272.0 1032.5 272.0 Z  M 1100.1 272.0 C 1105.0 272.0 1109.0 276.0 1109.0 280.8 C 1109.0 285.5 1105.0 289.4 1100.1 289.4 C 1095.0 289.4 1091.0 285.6 1091.0 280.8 C 1091.0 275.9 1095.1 272.0 1100.1 272.0 Z  M 1100.1 272.0"/>
+  </defs>
+</svg>
+
+<a class="skip" href="#content">Skip to content</a>
+<div id="busy" role="status" aria-live="polite"><div class="cow" aria-hidden="true">🤠</div><div class="txt">Loading...</div></div>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#" onclick="if(!cred){window.scrollTo(0,0)}return false;" aria-label="BISStockholm, digital learning subscriptions">
+      <svg viewBox="445 238 1120 542" role="img" aria-label="British International School of Stockholm"><use href="#crestP" fill="currentColor"/><use href="#wordP" fill="currentColor"/></svg>
+      <span class="app">Digital learning<br>subscriptions</span>
+    </a>
+    <span class="grow"></span>
+    <span id="who"></span>
+    <button class="ghost small" id="signin" onclick="openLogin()">Admin sign in</button>
+    <button class="ghost small" id="signout" onclick="doLogout()" style="display:none">Sign out</button>
+  </div>
+</header>
+
+<main id="content">
+  <!-- landing -->
+  <div id="landing">
+    <section class="hero">
+      <div class="hero-in">
+        <div>
+          <h1>Digital learning, thoughtfully managed.</h1>
+          <p class="lead">Ask for a new subscription in a minute, see it approved, and get a reminder well before it renews. Everything the school uses, in one place.</p>
+          <div class="cta">
+            <button class="primary" onclick="openRequest()">Request a subscription</button>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true">
+          <svg viewBox="0 0 440 400" role="img">
+            <rect width="440" height="400" rx="20" fill="#3F2F1E"/>
+            <!-- app window -->
+            <rect x="36" y="44" width="300" height="250" rx="14" fill="#FBF8F3"/>
+            <path d="M36 58a14 14 0 0 1 14-14h272a14 14 0 0 1 14 14v22H36z" fill="#3E151C"/>
+            <circle cx="56" cy="62" r="4.5" fill="#FFC1AD"/><circle cx="72" cy="62" r="4.5" fill="#F6CE7A"/><circle cx="88" cy="62" r="4.5" fill="#B0BE89"/>
+            <!-- rows -->
+            <g>
+              <rect x="56" y="100" width="34" height="34" rx="8" fill="#F6CE7A"/>
+              <path d="M66 110h14v16H66zM66 114h14" stroke="#3F2F1E" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+              <rect x="102" y="106" width="104" height="8" rx="4" fill="#3F2F1E"/><rect x="102" y="122" width="70" height="7" rx="3.5" fill="#D9CFC2"/>
+              <rect x="248" y="108" width="68" height="24" rx="12" fill="#B0BE89"/><path d="M270 120l5 5 10-10" stroke="#182C1E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g>
+              <rect x="56" y="156" width="34" height="34" rx="8" fill="#BDCDD4"/>
+              <rect x="65" y="165" width="16" height="12" rx="2" fill="none" stroke="#151632" stroke-width="2.2"/><path d="M62 183h22" stroke="#151632" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="102" y="162" width="92" height="8" rx="4" fill="#3F2F1E"/><rect x="102" y="178" width="60" height="7" rx="3.5" fill="#D9CFC2"/>
+              <rect x="248" y="164" width="68" height="24" rx="12" fill="#B0BE89"/><path d="M270 176l5 5 10-10" stroke="#182C1E" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g>
+              <rect x="56" y="212" width="34" height="34" rx="8" fill="#FFC1AD"/>
+              <path d="M66 236l4-16 8 8 4-6" stroke="#3E151C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="102" y="218" width="112" height="8" rx="4" fill="#3F2F1E"/><rect x="102" y="234" width="64" height="7" rx="3.5" fill="#D9CFC2"/>
+              <rect x="248" y="220" width="68" height="24" rx="12" fill="#FFC1AD"/><text x="282" y="237" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#3E151C">60 days</text>
+            </g>
+            <!-- laptop base -->
+            <path d="M18 306h336l-14 22a10 10 0 0 1-8 4H40a10 10 0 0 1-8-4z" fill="#D9CFC2"/>
+            <rect x="150" y="306" width="72" height="6" rx="3" fill="#B9AD9E"/>
+            <!-- reminder bell card -->
+            <g transform="translate(0 34)">
+            <rect x="296" y="226" width="124" height="118" rx="16" fill="#F6CE7A" stroke="#FBF8F3" stroke-width="4"/>
+            <path d="M358 256c-14 0-22 10-22 24v14l-8 10h60l-8-10v-14c0-14-8-24-22-24z" fill="#3E151C"/>
+            <path d="M351 308a7 7 0 0 0 14 0" fill="#3E151C"/><circle cx="358" cy="252" r="4" fill="#3E151C"/>
+            <circle cx="390" cy="262" r="9" fill="#FFC1AD" stroke="#3E151C" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <p class="sub">Three steps, and nobody has to chase an email.</p>
+      <div class="steps">
+        <div class="step s1"><div class="n">Step 1</div><h3>Request</h3><p>Tell us what you need, what it costs and how long it runs. It takes about a minute and goes straight to the admin.</p></div>
+        <div class="step s2"><div class="n">Step 2</div><h3>Approval</h3><p>The admin approves or declines. Approved subscriptions are added to the school's list and you are told right away.</p></div>
+        <div class="step s3"><div class="n">Step 3</div><h3>Renewal</h3><p>Reminders arrive 60, 30 and 15 days before the end, and on the day itself, so a renewal is never a surprise.</p></div>
+      </div>
+    </section>
+
+    <div class="band"><div class="band-in">
+      <button onclick="openRequest()">Request a subscription</button>
+    </div></div>
+  </div>
+
+  <!-- admin area -->
+  <div id="app"></div>
+</main>
+
+<footer>
+  <svg viewBox="445 238 390 542" aria-hidden="true"><use href="#crestP" fill="currentColor"/></svg>
+  <span>BISStockholm, digital learning subscriptions.<br>Questions about a subscription: s.winters@bisstockholm.se<br><small>Page version: v60 (approval copies)</small><br>Powered by 🤠</span>
+</footer>
+
+<!-- request pop-up -->
+<div class="overlay" id="reqBox" role="dialog" aria-modal="true" aria-labelledby="reqTitle"><div class="modal">
+  <div class="modal-h">
+    <svg viewBox="445 238 390 542" aria-hidden="true"><use href="#crestP" fill="currentColor"/></svg>
+    <div><h2 id="reqTitle">Request a subscription</h2><p>The admin will review it and let you know.</p></div>
+  </div>
+  <div class="modal-b">
+    <div class="row2">
+      <div><label for="r_name">Your name</label><input id="r_name" autocomplete="name"></div>
+      <div><label for="r_email">Your email</label><input id="r_email" type="email" autocomplete="email"></div>
+    </div>
+    <label for="r_dept">Department</label><input id="r_dept" placeholder="e.g. French, Primary, Maths">
+    <label for="r_sub">Subscription name</label><input id="r_sub">
+    <label for="r_used">What is it used for?</label><textarea id="r_used" rows="2"></textarea>
+    <label for="r_web">Web address</label><input id="r_web" placeholder="https://">
+    <div class="row2">
+      <div><label for="r_price">Price</label><input id="r_price" inputmode="decimal"></div>
+      <div><label for="r_cur">Currency</label>
+        <select id="r_cur"><option>SEK</option><option>USD</option><option>GBP</option><option>EUR</option><option>AUD</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label for="r_len">Subscription length</label><input id="r_len" placeholder="e.g. 1 year"></div>
+      <div><label for="r_start">Start date</label><input id="r_start" type="date"></div>
+    </div>
+    <label for="r_to">Send this request to (for testing)</label>
+    <select id="r_to"><option value="">All admins</option></select>
+    <div id="r_msg" class="msg" role="alert"></div>
+    <div class="actions"><button class="ghost" onclick="closeBox('reqBox')">Close</button><button class="primary" id="r_send" onclick="sendRequest()">Send request</button></div>
+  </div>
+</div></div>
+
+<!-- login pop-up -->
+<div class="overlay" id="loginBox" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal" style="max-width:440px">
+  <div class="modal-h">
+    <svg viewBox="445 238 390 542" aria-hidden="true"><use href="#crestP" fill="currentColor"/></svg>
+    <div><h2 id="loginTitle">Admin sign in</h2><p>Use your BISStockholm Google account.</p></div>
+  </div>
+  <div class="modal-b">
+    <div id="l_msg" class="msg" role="alert"></div>
+    <div class="actions"><button class="ghost" onclick="closeBox('loginBox')">Close</button><button class="primary" id="l_go" onclick="doLogin()">Continue with my BISS account</button></div>
+  </div>
+</div></div>
+
+<script>
+let cred = null, me = null, state = null, view = 'requests', filter = 'All', search = '', expFilter = 'soon', prefill = null;
+const $ = id => document.getElementById(id);
+const STATES = ['New', 'Approved', 'Active', 'Denied'];
+const LABEL = { New: 'Waiting for approval', Forwarded: 'Waiting for approval', Approved: 'Approved', Active: 'Active', Denied: 'Denied' };
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => k === 'class' ? e.className = v : k.startsWith('on') ? e[k] = v : e.setAttribute(k, v));
+  kids.flat().forEach(k => e.append(k && k.nodeType ? k : document.createTextNode(k == null ? '' : k)));
+  return e;
+}
+let lastFocus = null;
+function openBox(id, focusId) { lastFocus = document.activeElement; $(id).classList.add('show'); setTimeout(() => { const f = $(focusId); if (f) f.focus(); }, 30); }
+function closeBox(id) { $(id).classList.remove('show'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['reqBox', 'loginBox'].forEach(i => { if ($(i).classList.contains('show')) closeBox(i); }); });
+function show(id, text, good) { const m = $(id); m.textContent = text; m.className = 'msg ' + (good ? 'good' : 'err'); }
+function show_(node, text, good) { node.textContent = text; node.className = 'msg ' + (good ? 'good' : 'err'); }
+function fail(id) { return e => { show(id, (e && e.message || String(e)).replace(/^Error:\s*/, '')); }; }
+
+let busyN = 0;
+function busy(on) { busyN = Math.max(0, busyN + (on ? 1 : -1)); $('busy').classList.toggle('show', busyN > 0); }
+function gs(name, args, ok, bad) {
+  busy(true);
+  google.script.run.withSuccessHandler(r => { busy(false); if (ok) ok(r); })
+    .withFailureHandler(e => { busy(false); if (bad) bad(e); })[name](...args);
+}
+window.addEventListener('load', () => { try { if (hasGoogle()) google.script.run.withSuccessHandler(m => { if (m) { alert(m); openLogin(); } }).activationNotice(); } catch (e) {} });
+function hasGoogle() { return typeof google !== 'undefined' && google.script && google.script.run; }
+
+/* request pop-up */
+function openRequest() { $('r_msg').className = 'msg'; $('r_send').disabled = false; openBox('reqBox', 'r_name'); loadRequestAdmins(); }
+function loadRequestAdmins() {
+  if (!hasGoogle() || $('r_to').options.length > 1) return;
+  gs('listRequestAdmins', [], list => { (list || []).forEach(a => { const o = document.createElement('option'); o.value = a.email; o.textContent = (a.name || a.email) + ' (' + a.email + ')'; $('r_to').appendChild(o); }); }, () => {});
+}
+function sendRequest() {
+  if (!hasGoogle()) return show('r_msg', 'Open the web app link from Deploy > Manage deployments, not this file.');
+  const f = { name: $('r_name').value, email: $('r_email').value, department: $('r_dept').value,
+    subscription: $('r_sub').value, usedFor: $('r_used').value, website: $('r_web').value, price: $('r_price').value,
+    currency: $('r_cur').value, length: $('r_len').value, startDate: $('r_start').value, sendTo: $('r_to').value };
+  $('r_send').disabled = true; const an = sendAnim('Your request is on its way to the admins.');
+  gs('submitRequest', [f], r => {
+    an.done(true);
+    show('r_msg', 'Thank you. Your request was sent (' + r.id + '). The ' + ($('r_to').value ? 'chosen admin' : 'admins') + ' will review it.', true);
+    ['r_sub', 'r_used', 'r_web', 'r_price', 'r_len', 'r_start'].forEach(i => $(i).value = '');
+    $('r_send').disabled = false; if (cred) loadData();
+  }, e => { an.done(false); fail('r_msg')(e); $('r_send').disabled = false; });
+}
+
+/* login */
+function openLogin() {
+  $('l_msg').className = 'msg'; $('l_msg').textContent = '';
+  openBox('loginBox', 'l_go');
+}
+function doLogin() {
+  if (!hasGoogle()) return show('l_msg', 'Open the web app link from Deploy > Manage deployments, not this file.');
+  show('l_msg', 'Checking your BISS account...', true);
+  gs('login', [], r => {
+    if (!r || !r.ok) return show('l_msg', (r && r.error) || 'Sign in failed.');
+    cred = { name: r.name }; me = { name: r.name, role: r.role, email: r.email, isSuper: r.isSuper }; closeBox('loginBox');
+    $('who').textContent = r.name + (r.isSuper ? ' (super admin)' : '') + ' | ' + r.version;
+    $('signin').style.display = 'none'; $('signout').style.display = '';
+    $('landing').style.display = 'none'; $('app').style.display = 'block';
+    view = 'requests'; filter = 'All'; loadData();
+  }, fail('l_msg'));
+}
+function doLogout() {
+  cred = me = state = null; $('who').textContent = ''; $('signin').style.display = ''; $('signout').style.display = 'none';
+  $('app').style.display = 'none'; $('app').textContent = ''; $('landing').style.display = ''; window.scrollTo(0, 0);
+}
+function loadData() {
+  gs('getData', [], d => { state = d; render(); }, e => { alert((e && e.message) || e); doLogout(); });
+}
+function done(r) { if (r && r.warning) alert(r.warning); loadData(); }
+function oops(e) { alert((e && e.message) || e); loadData(); }
+
+/* admin views */
+function daysLeft(r) {
+  if (r.Status !== 'Active' || !r['Renewal date']) return null;
+  const t = new Date(r['Renewal date'] + 'T12:00:00'); return Math.round((t - new Date()) / 86400000);
+}
+function render() {
+  const m = $('app'); m.textContent = '';
+  if (view !== 'vault' && typeof V !== 'undefined' && Object.keys(V.plain).length) vaultWipe();
+  const reqs = state.requests;
+  const first = (me.name || '').split(' ')[0];
+  const links = el('div', { class: 'sheetlinks' });
+  if (state.sheetUrl) {
+    const a = el('a', { class: 'btn', href: state.sheetUrl, target: '_blank', rel: 'noopener' }, 'View spreadsheet');
+    a.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>');
+    links.append(a);
+  }
+  m.append(el('div', { class: 'head' }, el('div', {}, el('h1', {}, 'Welcome, ' + first), el('p', { class: 'hello' }, 'Approve requests, follow renewals and send reminders.')), links));
+  const count = s => reqs.filter(r => r.Status === s || (s === 'New' && r.Status === 'Forwarded')).length;
+  const keepAll = keepRows(), soon = keepExpiring('soon').length, gone = keepExpiring('ended').length;
+  m.append(el('div', { class: 'tabs', role: 'tablist' }, tabBtn('requests', 'Requests (' + reqs.length + ')'),
+    tabBtn('expiring', 'Ending within 60 days (' + soon + ')'), tabBtn('subs', 'All subscriptions (' + (state.subscriptions || []).length + ')'), tabBtn('mail', 'Send a reminder'), tabBtn('vault', [lockIcon(15), 'Password vault']),
+    me.isSuper ? tabBtn('admins', 'Admins (' + (state.admins || []).length + ')') : null));
+  m.append(el('div', { class: 'cards' },
+    card('c-wait', count('New'), 'Waiting for approval'), card('c-act', keepAll.length, 'Active subscriptions'),
+    card('c-soon', soon, 'Ending within 60 days'), card('c-exp', gone, 'Archive'),
+    card('c-all', Math.round((state.subscriptions || []).reduce((t, x) => t + (x.tab !== 'Already cancelled' && Number(x.sek) ? Number(x.sek) : 0), 0)).toLocaleString('sv-SE'), 'Approx. SEK, not cancelled')));
+  if (view === 'expiring') return renderExpiring(m);
+  if (view === 'subs') return renderSubs(m);
+  if (view === 'mail') return renderMail(m);
+  if (view === 'vault') return renderVault(m);
+  if (view === 'admins' && me.isSuper) return renderAdmins(m);
+  m.append(el('div', { class: 'tools' }, el('select', { 'aria-label': 'Filter by status', onchange: e => { filter = e.target.value; render(); } },
+    ['All'].concat(STATES).map(s => el('option', s === filter ? { value: s, selected: 'selected' } : { value: s }, s === 'All' ? 'All statuses' : LABEL[s])))));
+  const rows = reqs.filter(r => filter === 'All' || r.Status === filter || (filter === 'New' && r.Status === 'Forwarded'));
+  if (!rows.length) return m.append(el('div', { class: 'wrap' }, el('div', { class: 'empty' }, el('div', { class: 'shape' }), 'No requests here yet.')));
+  const head = ['Submitted', 'Subscription', 'Requester', 'Department', 'Price', 'Details', 'Status', 'Action'];
+  const t = el('table', {}, el('thead', {}, el('tr', {}, head.map(h => el('th', { scope: 'col' }, h)))), el('tbody', {}, rows.map(reqRow)));
+  m.append(el('div', { class: 'wrap' }, t));
+}
+function tabBtn(v, label) { return el('button', { role: 'tab', 'aria-selected': view === v ? 'true' : 'false', class: view === v ? 'on' : '', onclick: () => { view = v; render(); } }, label); }
+function card(cls, n, label) { return el('div', { class: 'card ' + cls }, el('b', {}, n), el('span', {}, label)); }
+
+function reqRow(r) {
+  const det = el('div', {}, el('div', {}, r['Used for']), r.Website ? el('div', { class: 'muted' }, r.Website) : '',
+    el('div', { class: 'muted' }, 'Length: ' + r.Length + (r['Start date'] ? ' | Start: ' + r['Start date'] : '')));
+  const left = daysLeft(r);
+  return el('tr', {},
+    el('td', { 'data-label': 'Submitted' }, r['Submitted at']),
+    el('td', { 'data-label': 'Subscription' }, el('b', {}, r.Subscription), el('div', { class: 'muted' }, r.ID)),
+    el('td', { 'data-label': 'Requester' }, r['Requester name'], el('div', { class: 'muted' }, r['Requester email'])),
+    el('td', { 'data-label': 'Department' }, r.Department), el('td', { 'data-label': 'Price' }, r.Price + ' ' + r.Currency), el('td', { 'data-label': 'Details' }, det),
+    el('td', { 'data-label': 'Status' }, el('span', { class: 'badge b-' + r.Status }, LABEL[r.Status] || r.Status),
+      left !== null ? el('div', { class: 'muted', style: 'margin-top:6px' }, left >= 0 ? left + ' days left' : 'ended') : ''),
+    el('td', { 'data-label': 'Action' }, actionCell(r)));
+}
+
+function actionCell(r) {
+  const c = el('div', { class: 'act' });
+  if (r.Status === 'New' || r.Status === 'Forwarded') {
+    const note = el('input', { placeholder: 'Note (optional)', 'aria-label': 'Note' });
+    const go = (decision) => {
+      if (decision === 'Approved') return openApprove(r, note.value);   // overlay with the email to the requester
+      if (!confirm('Decline this request?')) return;
+      c.querySelectorAll('button').forEach(x => x.disabled = true);
+      gs('decide', [r.ID, decision, note.value], done, oops);
+    };
+    c.append(note, el('div', { class: 'btns' }, el('button', { class: 'ok small', onclick: () => go('Approved') }, 'Approve'),
+      el('button', { class: 'no small', onclick: () => go('Denied') }, 'Decline')));
+  } else if (r.Status === 'Approved') {
+    const d1 = el('input', { type: 'date', value: todayStr(), title: 'Active from' });
+    const d2 = el('input', { type: 'date', title: 'Renewal date (leave empty to work it out from the length)' });
+    const b = el('button', { class: 'ok small', onclick: () => {
+      b.disabled = true;
+      gs('activate', [r.ID, d1.value, d2.value], done, oops);
+    } }, 'Mark active');
+    c.append(el('label', {}, 'Active from'), d1, el('label', {}, 'Renewal date (optional)'), d2, b);
+    decidedButtons(r, c);
+  } else {
+    const t = [];
+    if (r['Decided by']) t.push(r['Decided by'] + ', ' + r['Decided at']);
+    if (r.Status === 'Active') t.push('Until ' + r['Renewal date']);
+    c.append(el('div', { class: 'muted' }, t.join(' | ')), r['Decision note'] ? el('div', { class: 'muted' }, r['Decision note']) : '');
+    decidedButtons(r, c);
+  }
+  return c;
+}
+
+// Under the Approve/Decline position for a request that was already decided: Decline (if it is approved) and Undo.
+function decidedButtons(r, c) {
+  const live = r.Status === 'Active' || r.Status === 'Approved';
+  const wrap = el('div', { class: 'undo' });
+  const lock = () => c.querySelectorAll('button').forEach(x => x.disabled = true);
+  if (live) wrap.append(el('button', { class: 'no small', onclick: () => {
+    if (!confirm('Decline this subscription? It will also be taken off the Keep (green) sheet.')) return;
+    lock(); gs('decide', [r.ID, 'Denied', ''], done, oops);
+  } }, 'Decline'));
+  wrap.append(el('button', { class: 'ghost small undo-btn', onclick: () => {
+    if (!confirm('Move this request back to "Waiting for approval"?' + (live ? ' It will also be taken off the Keep (green) sheet.' : ''))) return;
+    lock(); gs('undoDecision', [r.ID], done, oops);
+  } }, '↩ Undo: back to waiting'));
+  c.append(wrap);
+}
+
+// Approve: an overlay with the email to the requester. The admin can edit it, then approve and send.
+function openApprove(r, note) {
+  const prev = document.activeElement;
+  const ov = el('div', { class: 'overlay show', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Approve ' + r.Subscription });
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); if (prev && prev.focus) prev.focus(); };
+  const esc = e => { if (e.key === 'Escape' && !document.querySelector('.sa')) close(); };
+  document.addEventListener('keydown', esc);
+  ov.addEventListener('mousedown', e => { if (e.target === ov && !document.querySelector('.sa')) close(); });
+  const head = document.createElement('div'); head.className = 'modal-h';
+  head.innerHTML = '<svg viewBox="445 238 390 542" aria-hidden="true"><use href="#crestP" fill="currentColor"/></svg><div><h2></h2><p></p></div>';
+  head.querySelector('h2').textContent = 'Approve: ' + r.Subscription; head.querySelector('p').textContent = 'Check the email to ' + r['Requester name'] + ', change it if you like, then approve.';
+  const body = el('div', { class: 'modal-b' }, el('p', { class: 'muted', style: 'margin:18px 0' }, 'Preparing the email...'));
+  ov.append(el('div', { class: 'modal', style: 'max-width:680px' }, head, body));
+  document.body.append(ov);
+  const msg = el('div', { class: 'msg', role: 'alert' });
+  gs('previewApproval', [r.ID], d => {
+    const subj = el('input', { id: 'ap_subj', maxlength: '200', 'aria-label': 'Subject' }), text = el('textarea', { id: 'ap_body', rows: '14', maxlength: '6000', 'aria-label': 'Email text', style: 'min-height:280px;font-family:inherit;line-height:1.5' });
+    subj.value = d.subject; text.value = d.body;
+    const lockAll = on => ov.querySelectorAll('button').forEach(x => x.disabled = on);
+    // Copies to other admins, ticked by default for everyone except the person approving (who already gets a confirmation).
+    const admins = (state.adminChoices || []).filter(a => a.email && a.email.toLowerCase() !== String(r['Requester email']).toLowerCase());
+    const boxes = admins.map((a, i) => { const cb = el('input', { type: 'checkbox', id: 'apc' + i, value: a.email }); cb.checked = a.email.toLowerCase() !== String(me.email || '').toLowerCase(); return cb; });
+    const copyBox = el('div', { style: 'margin:6px 0 4px' }, admins.map((a, i) => el('label', { for: 'apc' + i, class: 'pick' }, boxes[i], el('span', {}, (a.name || a.email) + (a.email.toLowerCase() === String(me.email || '').toLowerCase() ? ' (you)' : ''), el('small', {}, a.email)))));
+    const finish = res => { close(); done(res); };
+    const fail = e => { lockAll(false); show_(msg, ((e && e.message) || String(e)).replace(/^Error:\s*/, ''), false); };
+    const send = el('button', { class: 'primary', onclick: () => {
+      msg.className = 'msg'; lockAll(true); const an = sendAnim('Approved. The requester has been told.');
+      gs('decide', [r.ID, 'Approved', note || '', { subject: subj.value, body: text.value, copyTo: boxes.filter(b => b.checked).map(b => b.value) }], res => { an.done(!res.warning); finish(res); }, e => { an.done(false); fail(e); });
+    } }, 'Approve and send the email');
+    const skip = el('button', { class: 'ghost', onclick: () => {
+      if (!confirm('Approve without sending an email to ' + r['Requester name'] + '?')) return;
+      msg.className = 'msg'; lockAll(true);
+      gs('decide', [r.ID, 'Approved', note || '', { skip: true }], finish, fail);
+    } }, 'Approve without an email');
+    body.textContent = '';
+    body.append(el('p', { class: 'muted', style: 'font-size:14px;margin:16px 0 8px' }, 'To: ' + d.to + (d.copyTo ? ' (a copy also goes to ' + d.copyTo + ')' : '')),
+      el('label', { for: 'ap_subj' }, 'Subject'), subj, el('label', { for: 'ap_body' }, 'Email'), text,
+      admins.length ? el('div', {}, el('label', {}, 'Send a copy to these admins'), copyBox) : '', msg,
+      el('div', { class: 'pbar' }, send, el('div', { class: 'psec' }, skip, el('button', { class: 'ghost', onclick: close }, 'Cancel')),
+        el('p', { class: 'muted', style: 'font-size:13px;margin:2px 0 0;line-height:1.5' }, 'Approving adds the subscription to the Keep (green) sheet and makes it active. The text above is exactly what the requester gets.')));
+    setTimeout(() => text.focus(), 30);
+  }, e => { body.textContent = ''; body.append(el('p', { class: 'muted', style: 'margin:18px 0' }, ((e && e.message) || 'Could not prepare the email.').replace(/^Error:\s*/, '')), el('div', { class: 'actions' }, el('button', { class: 'ghost', onclick: close }, 'Close'))); });
+}
+
+function renderAdmins(m) {
+  const list = state.admins || [], msg = el('div', { class: 'msg', role: 'alert' });
+  const dl = el('datalist', { id: 'a_list' });
+  const email = el('input', { id: 'a_email', type: 'email', list: 'a_list', placeholder: 'Start typing a name or @bisstockholm.se address', autocomplete: 'off' }), nm = el('input', { id: 'a_name', placeholder: 'Full name (optional)' });
+  const note = el('div', { class: 'muted', style: 'font-size:13px;margin:4px 0 0' }, 'Loading the BISS address list...');
+  let dir = state.domainUsers;
+  const fillList = () => { dl.textContent = ''; (dir || []).forEach(p => dl.append(el('option', { value: p.email }, p.name || p.email)));
+    note.textContent = dir ? dir.length + ' BISS accounts to choose from. Pick one from the list or type an address.' : 'Could not load the list, so type the address instead.'; };
+  const pick = () => { const p = (dir || []).find(x => x.email === email.value.trim().toLowerCase()); if (p && !nm.value) nm.value = p.name || ''; };
+  email.oninput = pick; email.onchange = pick;
+  if (dir) fillList(); else gs('listDomainUsers', [], r => { dir = state.domainUsers = r; fillList(); },
+    e => { note.textContent = ((e && e.message) || 'Could not load the BISS list.').replace(/^Error:\s*/, '') + ' You can still type the address.'; });
+  const upd = r => { state.admins = r.admins || r; state.domainUsers = null; if (r.warning) alert(r.warning); render(); };
+  const add = el('button', { class: 'primary', onclick: () => {
+    add.disabled = true; msg.className = 'msg';
+    gs('addAdmin', [email.value, nm.value], r => { add.disabled = false; upd(r); }, e => { add.disabled = false; show_(msg, (e && e.message || String(e)).replace(/^Error:\s*/, ''), false); });
+  } }, 'Give admin rights and send invitation');
+  const rows = list.length ? list.map(a => el('tr', {}, el('td', { 'data-label': 'Email' }, a.email), el('td', { 'data-label': 'Name' }, a.name || ''),
+      el('td', { 'data-label': 'Status' }, a.status === 'Pending' ? 'Waiting for activation' : 'Active'),
+      el('td', { 'data-label': 'Action' }, a.status === 'Pending' ? el('button', { class: 'ghost mini', onclick: () => gs('resendInvite', [a.email], r => alert(r.warning || 'Invitation sent again to ' + a.email), oops) }, 'Resend email') : null, el('button', { class: 'ghost mini', onclick: () => { if (confirm('Remove admin rights from ' + a.email + '?')) gs('removeAdmin', [a.email], r => { state.admins = r; state.domainUsers = null; render(); }, oops); } }, 'Remove'))))
+    : [el('tr', {}, el('td', { colspan: 4 }, 'No other admins yet.'))];
+  m.append(el('div', { style: 'max-width:700px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 26px 26px' },
+    el('h2', { style: 'font-size:28px;color:var(--brown);margin-top:18px' }, 'Admins'),
+    el('p', { class: 'muted', style: 'font-size:14px' }, 'You (' + me.email + ') are the super admin. Anyone you add here gets an email with a link to activate their admin rights, then signs in with their BISS account to approve, decline and send reminders. Only you can add or remove admins.'),
+    el('div', { class: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ['Email', 'Name', 'Status', ''].map(h => el('th', { scope: 'col' }, h)))), el('tbody', {}, rows))),
+    el('label', { for: 'a_email' }, 'BISS email'), email, dl, note, el('label', { for: 'a_name' }, 'Name'), nm, msg, el('div', { class: 'actions' }, add)));
+}
+
+/* ---------- password vault ----------
+   Everything is encrypted HERE in the browser (AES-256-GCM, key from PBKDF2 with 600,000 rounds, plus a secret pepper held by the script).
+   The passphrase and the readable passwords never leave this page. The server and the sheet only ever see encrypted text. */
+const V = { loaded: false, err: '', meta: null, key: null, entries: [], isSuper: false, sel: null, mode: null, editId: null, plain: {}, shown: {}, timers: {}, idle: null, fails: 0, panel: null, activity: null, sub: '' };
+const V_IDLE_MS = 5 * 60 * 1000, V_ITER = 600000;
+const vEnc = new TextEncoder(), vDec = new TextDecoder();
+const vCat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+const vB64 = u => { let s = ''; u.forEach(x => { s += String.fromCharCode(x); }); return btoa(s); };
+const vUn64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const vRnd = n => crypto.getRandomValues(new Uint8Array(n));
+
+async function vDerive(pass, saltB, pepperB, iter) {
+  const base = await crypto.subtle.importKey('raw', vEnc.encode(String(pass).normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: vCat(vUn64(saltB), vUn64(pepperB)), iterations: iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function vSeal(key, obj, aad) {
+  const iv = vRnd(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: vEnc.encode(aad) }, key, vEnc.encode(JSON.stringify(obj))));
+  return 'v1:' + vB64(vCat(iv, ct));
+}
+async function vOpen(key, blob, aad) {
+  if (String(blob).slice(0, 3) !== 'v1:') throw new Error('Unknown format');
+  const u = vUn64(String(blob).slice(3));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: vEnc.encode(aad) }, key, u.slice(12));
+  return JSON.parse(vDec.decode(pt));
+}
+const vId = () => 'V' + Array.from(vRnd(10)).map(x => (x % 36).toString(36)).join('');
+function vPassword() {
+  const sets = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?-_', out = [];
+  const lim = 256 - (256 % sets.length);
+  while (out.length < 20) { const b = vRnd(1)[0]; if (b < lim) out.push(sets[b % sets.length]); }
+  return out.join('');
+}
+function lockIcon(size, open) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), mk = (t, a) => { const n = document.createElementNS(ns, t); Object.keys(a).forEach(k => n.setAttribute(k, a[k])); return n; };
+  [['viewBox', '0 0 24 24'], ['width', size || 18], ['height', size || 18], ['aria-hidden', 'true'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', 2], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']].forEach(p => s.setAttribute(p[0], p[1]));
+  s.style.verticalAlign = '-3px'; s.style.marginRight = '6px';
+  s.append(mk('rect', { x: 4, y: 10.5, width: 16, height: 10, rx: 2.2 }), mk('path', { d: open ? 'M8 10.5V7.5a4 4 0 0 1 7.6-1.7' : 'M8 10.5V7.5a4 4 0 0 1 8 0v3' }));
+  return s;
+}
+function vErr(node) { return e => show_(node, ((e && e.message) || String(e)).replace(/^Error:\s*/, ''), false); }
+
+function vaultWipe() {   // forget every readable secret in this page
+  V.plain = {}; V.shown = {}; Object.keys(V.timers).forEach(k => clearTimeout(V.timers[k])); V.timers = {};
+}
+function vaultLock(why) {
+  const was = !!V.key;
+  V.key = null; V.sel = null; V.mode = null; V.editId = null; V.panel = null; V.activity = null; vaultWipe(); clearTimeout(V.idle);
+  if (was && hasGoogle()) gs('vaultLog', ['locked the vault', '', why || ''], null, () => {});
+  if (typeof view !== 'undefined' && view === 'vault' && state) render();
+}
+function vaultTouch() { if (!V.key) return; clearTimeout(V.idle); V.idle = setTimeout(() => { vaultLock('idle'); }, V_IDLE_MS); }
+['click', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, () => { if (V.key) vaultTouch(); }, true));
+window.addEventListener('pagehide', () => { V.key = null; vaultWipe(); });
+
+function vaultLoad(force) {
+  if (V.loaded && !force) return;
+  gs('vaultStatus', [], r => { V.loaded = true; V.err = ''; V.isSuper = !!r.isSuper; V.meta = r.ready ? { salt: r.salt, pepper: r.pepper, check: r.check, iter: r.iter } : null; V.entries = r.entries || []; if (view === 'vault') render(); },
+    e => { V.loaded = true; V.err = ((e && e.message) || 'Could not open the vault.').replace(/^Error:\s*/, ''); if (view === 'vault') render(); });
+}
+
+function vaultCopy(text, what, e) {
+  const done = ok => { toastV(ok ? what + ' copied. The clipboard is cleared in 20 seconds.' : 'Could not copy. Select it and press Ctrl+C.'); };
+  const fallback = t => { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); return ok; };
+  const go = () => { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => fallback(text)); return Promise.resolve(fallback(text)); };
+  go().then(ok => { done(ok); clearTimeout(V.timers.clip); V.timers.clip = setTimeout(() => { try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(' ').catch(() => fallback(' ')); else fallback(' '); } catch (x) {} }, 20000); });
+}
+let vToastT = null;
+function toastV(t) { let n = $('vtoast'); if (!n) { n = el('div', { id: 'vtoast', role: 'status', class: 'vtoast' }); document.body.append(n); } n.textContent = t; n.classList.add('show'); clearTimeout(vToastT); vToastT = setTimeout(() => n.classList.remove('show'), 3500); }
+
+function vStrength(p) {
+  let s = 0; if (p.length >= 14) s++; if (p.length >= 20) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p) || /\s/.test(p)) s++;
+  return p.length < 14 ? 'Too short: use at least 14 characters.' : s >= 4 ? 'Strong.' : s >= 3 ? 'Good. A longer passphrase is even safer.' : 'Weak. Add more words, capitals or numbers.';
+}
+
+function renderVault(m) {
+  vaultLoad();
+  const head = el('h2', { style: 'font-size:28px;color:var(--brown);margin:0' }, lockIcon(26, !!V.key), 'Password vault');
+  if (!V.loaded) return m.append(el('div', { class: 'vcard' }, head, el('p', { class: 'muted' }, 'Opening the vault...')));
+  if (V.err) return m.append(el('div', { class: 'vcard' }, head, el('div', { class: 'msg err', style: 'display:block' }, V.err), el('button', { class: 'ghost mini', onclick: () => { V.loaded = false; render(); } }, 'Try again')));
+  if (!V.meta) return renderVaultSetup(m, head);
+  if (!V.key) return renderVaultLocked(m, head);
+  renderVaultOpen(m);
+}
+
+function renderVaultSetup(m, head) {
+  if (!V.isSuper) return m.append(el('div', { class: 'vcard' }, head, el('p', {}, 'The vault has not been set up yet. A super admin has to create it first.')));
+  const msg = el('div', { class: 'msg', role: 'alert' }), p1 = el('input', { id: 'v_p1', type: 'password', autocomplete: 'new-password' }), p2 = el('input', { id: 'v_p2', type: 'password', autocomplete: 'new-password' });
+  const hint = el('div', { class: 'muted', style: 'font-size:13px' }, ''), ack = el('input', { id: 'v_ack', type: 'checkbox', style: 'width:auto;min-height:0;margin-right:8px' });
+  p1.oninput = () => { hint.textContent = p1.value ? vStrength(p1.value) : ''; };
+  const go = el('button', { class: 'primary', onclick: async () => {
+    msg.className = 'msg';
+    if (p1.value.length < 14) return show_(msg, 'The passphrase needs at least 14 characters.', false);
+    if (p1.value !== p2.value) return show_(msg, 'The two passphrases do not match.', false);
+    if (!ack.checked) return show_(msg, 'Please tick the box to confirm you understand.', false);
+    go.disabled = true; show_(msg, 'Creating the vault... this takes a moment.', true);
+    try {
+      const salt = vB64(vRnd(16)), pepper = vB64(vRnd(32)), key = await vDerive(p1.value, salt, pepper, V_ITER), check = await vSeal(key, { ok: 'BISS vault' }, 'check');
+      gs('vaultSetup', [{ salt: salt, pepper: pepper, check: check, iter: V_ITER }], r => { V.meta = { salt: r.salt, pepper: r.pepper, check: r.check, iter: r.iter }; V.entries = r.entries || []; V.key = key; vaultTouch(); toastV('The vault is ready and unlocked.'); render(); },
+        e => { go.disabled = false; vErr(msg)(e); });
+    } catch (e) { go.disabled = false; vErr(msg)(e); }
+  } }, 'Create the vault');
+  m.append(el('div', { class: 'vcard', style: 'max-width:640px;margin:0 auto' }, head,
+    el('p', {}, 'Choose a vault passphrase. Admins type it to open the vault. Use a long phrase, for example four or five random words.'),
+    el('p', { class: 'muted', style: 'font-size:14px' }, 'The passphrase is never stored or sent anywhere, so nobody can reset it. If it is lost, the saved passwords cannot be recovered. Tell the other admins in person, never by email or chat.'),
+    el('label', { for: 'v_p1' }, 'Vault passphrase'), p1, hint, el('label', { for: 'v_p2' }, 'Type it again'), p2,
+    el('label', { for: 'v_ack', style: 'display:flex;align-items:center;font-weight:500;margin-top:16px' }, ack, 'I understand it cannot be recovered if it is lost.'), msg, el('div', { class: 'actions' }, go)));
+}
+
+function renderVaultLocked(m, head) {
+  const msg = el('div', { class: 'msg', role: 'alert' }), pw = el('input', { id: 'v_pass', type: 'password', autocomplete: 'off', placeholder: 'Vault passphrase' });
+  const go = el('button', { class: 'primary', onclick: async () => {
+    msg.className = 'msg'; if (!pw.value) return show_(msg, 'Type the vault passphrase.', false);
+    go.disabled = true;
+    if (V.fails) await new Promise(r => setTimeout(r, Math.min(8000, V.fails * 1500)));
+    try {
+      const key = await vDerive(pw.value, V.meta.salt, V.meta.pepper, V.meta.iter);
+      await vOpen(key, V.meta.check, 'check');
+      V.key = key; V.fails = 0; pw.value = ''; vaultTouch(); gs('vaultLog', ['unlocked the vault', '', ''], null, () => {}); render();
+    } catch (e) {
+      V.fails++; go.disabled = false; gs('vaultLog', ['wrong passphrase', '', ''], null, () => {}); show_(msg, 'That passphrase is not right.', false); pw.select();
+    }
+  } }, 'Unlock');
+  pw.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+  const n = new Set(V.entries.map(x => x.subscription)).size;
+  m.append(el('div', { class: 'vcard', style: 'max-width:560px;text-align:center;margin:0 auto' },
+    el('div', { style: 'color:var(--brown);margin:6px 0 4px' }, lockIcon(56)), el('h2', { style: 'font-size:28px;color:var(--brown);margin:0' }, 'Password vault'),
+    el('p', { class: 'muted' }, 'Locked. ' + (V.entries.length ? V.entries.length + ' saved logins for ' + n + ' subscriptions.' : 'Nothing saved yet.')),
+    el('div', { style: 'text-align:left' }, el('label', { for: 'v_pass' }, 'Vault passphrase'), pw, msg, el('div', { class: 'actions', style: 'justify-content:center' }, go)),
+    el('p', { class: 'muted', style: 'font-size:13px;margin-top:18px' }, 'Admins only. The vault locks itself after 5 minutes without use.')));
+  setTimeout(() => { const f = $('v_pass'); if (f) f.focus(); }, 30);
+}
+
+function vGroups() {
+  const g = {}; V.entries.forEach(x => { (g[x.subscription] = g[x.subscription] || []).push(x); });
+  return Object.keys(g).sort((a, b) => a.localeCompare(b, 'sv')).map(k => ({ name: k, list: g[k] }));
+}
+
+function renderVaultOpen(m) {
+  const bar = el('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px' },
+    el('h2', { style: 'font-size:28px;color:var(--brown);margin:0;flex:1;min-width:240px' }, lockIcon(26, true), 'Password vault'),
+    el('button', { class: 'primary', onclick: () => { V.mode = 'add'; V.editId = null; V.panel = null; render(); } }, 'Add logins'),
+    V.isSuper ? el('button', { class: 'ghost', onclick: () => { V.panel = V.panel === 'pass' ? null : 'pass'; V.mode = null; render(); } }, 'Change passphrase') : null,
+    V.isSuper ? el('button', { class: 'ghost', onclick: () => { V.panel = 'log'; V.mode = null; V.activity = null; render(); } }, 'Activity') : null,
+    el('button', { class: 'ghost', onclick: () => vaultLock('manual') }, 'Lock now'));
+  m.append(bar, el('p', { class: 'muted', style: 'font-size:14px;margin:-6px 0 16px' }, 'Unlocked. Passwords stay hidden until you press Show. The vault locks after 5 minutes without use.'));
+  const groups = vGroups(), q = el('input', { type: 'search', 'aria-label': 'Search the vault', placeholder: 'Search subscriptions', value: V.sub, style: 'margin-bottom:10px' });
+  const list = el('div', { class: 'vlist' });
+  const fill = () => {
+    list.textContent = ''; const f = q.value.trim().toLowerCase(); V.sub = q.value;
+    const shown = groups.filter(g => !f || g.name.toLowerCase().indexOf(f) >= 0);
+    if (!shown.length) list.append(el('p', { class: 'muted', style: 'font-size:14px' }, groups.length ? 'No match.' : 'No logins saved yet. Press "Add logins".'));
+    shown.forEach(g => list.append(el('button', { class: 'vitem' + (V.sel === g.name && !V.panel && V.mode !== 'add' ? ' on' : ''), onclick: () => vaultSelect(g.name) }, el('span', {}, lockIcon(15), g.name), el('small', {}, String(g.list.length)))));
+  };
+  q.oninput = fill; fill();
+  const right = el('div', { class: 'vcard' });
+  if (V.panel === 'pass') renderVaultPass(right);
+  else if (V.panel === 'log') renderVaultLog(right);
+  else if (V.mode === 'add' || V.mode === 'edit') renderVaultForm(right);
+  else if (V.sel) renderVaultEntries(right);
+  else right.append(el('p', { class: 'muted' }, 'Choose a subscription on the left to see its logins, or press "Add logins".'));
+  m.append(el('div', { class: 'vgrid' }, el('div', {}, q, list), right));
+}
+
+async function vaultSelect(name) {
+  V.sel = name; V.mode = null; V.panel = null; vaultWipe();
+  const list = V.entries.filter(x => x.subscription === name);
+  try {
+    await Promise.all(list.map(async x => { V.plain[x.id] = await vOpen(V.key, x.blob, x.id); }));
+    if (hasGoogle()) gs('vaultLog', ['opened a login', name, list.map(x => x.label).join(', ').slice(0, 100)], null, () => {});
+  } catch (e) { toastV('One login could not be decrypted. The passphrase may have been changed. Lock and unlock again.'); }
+  render();
+}
+
+function renderVaultEntries(box) {
+  const list = V.entries.filter(x => x.subscription === V.sel);
+  box.append(el('h3', { style: 'font-size:22px;color:var(--brown);margin:0 0 4px' }, V.sel), el('p', { class: 'muted', style: 'font-size:14px;margin:0 0 6px' }, list.length + (list.length === 1 ? ' login' : ' logins')));
+  list.forEach(x => {
+    const d = V.plain[x.id]; if (!d) return;
+    const shown = !!V.shown[x.id];
+    const row = (label, value, mono, extra) => el('div', { class: 'vrow' }, el('span', { class: 'vlabel' }, label), el('span', { class: 'vval' + (mono ? ' mono' : '') }, value || '-'), extra || null);
+    box.append(el('div', { class: 'ventry' },
+      el('div', { style: 'font-weight:700;font-size:17px;margin-bottom:6px' }, x.label || 'Login'),
+      d.username ? row('Username', d.username, false, el('button', { class: 'ghost mini', onclick: e => { vaultCopy(d.username, 'Username'); gs('vaultLog', ['copied a username', x.subscription, x.label], null, () => {}); } }, 'Copy')) : null,
+      row('Password', shown ? d.password : '••••••••••', true, el('span', {},
+        el('button', { class: 'ghost mini', onclick: () => {
+          if (shown) { delete V.shown[x.id]; clearTimeout(V.timers['s' + x.id]); } else { V.shown[x.id] = true; gs('vaultLog', ['showed a password', x.subscription, x.label], null, () => {}); clearTimeout(V.timers['s' + x.id]); V.timers['s' + x.id] = setTimeout(() => { delete V.shown[x.id]; if (view === 'vault' && V.key) render(); }, 15000); }
+          render(); } }, shown ? 'Hide' : 'Show'),
+        el('button', { class: 'ghost mini', onclick: () => { vaultCopy(d.password, 'Password'); gs('vaultLog', ['copied a password', x.subscription, x.label], null, () => {}); } }, 'Copy'))),
+      d.website ? row('Website', d.website) : null, d.notes ? row('Notes', d.notes) : null,
+      el('div', { class: 'muted', style: 'font-size:12px;margin:6px 0 8px' }, 'Updated ' + (x.at || '') + (x.by ? ' by ' + x.by : '')),
+      el('div', {}, el('button', { class: 'ghost mini', onclick: () => { V.mode = 'edit'; V.editId = x.id; render(); } }, 'Edit'),
+        el('button', { class: 'ghost mini', onclick: () => { if (!confirm('Delete this login from the vault? This cannot be undone.')) return;
+          gs('vaultDelete', [x.id], () => { V.entries = V.entries.filter(y => y.id !== x.id); delete V.plain[x.id]; if (!V.entries.some(y => y.subscription === V.sel)) V.sel = null; render(); }, e => alert((e && e.message) || e)); } }, 'Delete'))));
+  });
+  box.append(el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'ghost mini', onclick: () => { V.mode = 'add'; V.editId = null; render(); } }, 'Add another login to ' + V.sel)));
+}
+
+function renderVaultForm(box) {
+  const editing = V.mode === 'edit' ? V.entries.find(x => x.id === V.editId) : null, msg = el('div', { class: 'msg', role: 'alert' });
+  const names = Array.from(new Set((state.subscriptions || []).map(x => x.subscription).concat(V.entries.map(x => x.subscription)))).filter(Boolean).sort((a, b) => a.localeCompare(b, 'sv'));
+  const dl = el('datalist', { id: 'v_subs' }, names.map(n => el('option', { value: n })));
+  const sub = el('input', { id: 'v_sub', list: 'v_subs', autocomplete: 'off', placeholder: 'Start typing to pick a subscription, or type a new one', value: editing ? editing.subscription : (V.sel || '') });
+  const rowsBox = el('div', {}); let rows = [];
+  const addRow = d => {
+    const L = el('input', { placeholder: 'e.g. Teacher login, Admin, Student', value: d ? d.label || '' : '' }), U = el('input', { placeholder: 'Username or email', autocomplete: 'off', value: d ? d.username || '' : '' });
+    const P = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Password', value: d ? d.password || '' : '' }), W = el('input', { placeholder: 'Login website (optional)', value: d ? d.website || '' : '' });
+    const N = el('textarea', { rows: 2, placeholder: 'Notes (optional), for example "shared by the whole department"' }); N.value = d ? d.notes || '' : '';
+    const show = el('button', { type: 'button', class: 'ghost mini', onclick: () => { P.type = P.type === 'password' ? 'text' : 'password'; show.textContent = P.type === 'password' ? 'Show' : 'Hide'; } }, 'Show');
+    const gen = el('button', { type: 'button', class: 'ghost mini', onclick: () => { P.value = vPassword(); P.type = 'text'; show.textContent = 'Hide'; } }, 'Generate');
+    const box2 = el('div', { class: 'ventry' }, el('label', {}, 'Label'), L, el('label', {}, 'Username'), U, el('label', {}, 'Password'), el('div', { style: 'display:flex;gap:8px;align-items:center' }, P, show, gen), el('label', {}, 'Website'), W, el('label', {}, 'Notes'), N);
+    const r = { L, U, P, W, N, box: box2, id: d ? d.id : null };
+    if (!editing) box2.append(el('div', { style: 'margin-top:8px' }, el('button', { type: 'button', class: 'ghost mini', onclick: () => { if (rows.length > 1) { rows = rows.filter(x => x !== r); box2.remove(); } } }, 'Remove this login')));
+    rows.push(r); rowsBox.append(box2);
+  };
+  if (editing) addRow(Object.assign({ id: editing.id, label: editing.label }, V.plain[editing.id] || {})); else addRow(null);
+  const save = el('button', { class: 'primary', onclick: async () => {
+    msg.className = 'msg'; const s = sub.value.trim(); if (!s) return show_(msg, 'Enter the subscription.', false);
+    const todo = rows.filter(r => r.P.value || r.U.value); if (!todo.length) return show_(msg, 'Enter at least one username or password.', false);
+    save.disabled = true; let n = 0;
+    try {
+      for (const r of todo) {
+        const isNew = !r.id, id = r.id || vId(), label = r.L.value.trim() || 'Login ' + (V.entries.filter(x => x.subscription === s).length + 1);
+        const data = { username: r.U.value, password: r.P.value, website: r.W.value.trim(), notes: r.N.value.trim() };
+        const blob = await vSeal(V.key, data, id);
+        const saved = await new Promise((ok, bad) => gs('vaultSave', [{ id: id, isNew: isNew, subscription: s, label: label, blob: blob }], ok, bad));
+        const i = V.entries.findIndex(x => x.id === saved.id); if (i >= 0) V.entries[i] = saved; else V.entries.push(saved); V.plain[saved.id] = data; n++;
+      }
+      V.sel = s; V.mode = null; V.editId = null; toastV(n + (n === 1 ? ' login saved.' : ' logins saved.')); render();
+    } catch (e) { save.disabled = false; vErr(msg)(e); }
+  } }, editing ? 'Save changes' : 'Save to the vault');
+  box.append(el('h3', { style: 'font-size:22px;color:var(--brown);margin:0 0 6px' }, editing ? 'Edit login' : 'Add logins'),
+    el('label', { for: 'v_sub' }, 'Subscription'), sub, dl, rowsBox,
+    !editing ? el('button', { type: 'button', class: 'ghost mini', style: 'margin-top:4px', onclick: () => addRow(null) }, '+ Add another login for this subscription') : null,
+    msg, el('div', { class: 'actions' }, save, el('button', { class: 'ghost', onclick: () => { V.mode = null; V.editId = null; render(); } }, 'Cancel')));
+}
+
+function renderVaultPass(box) {
+  const msg = el('div', { class: 'msg', role: 'alert' }), p1 = el('input', { type: 'password', id: 'v_n1', autocomplete: 'new-password' }), p2 = el('input', { type: 'password', id: 'v_n2', autocomplete: 'new-password' }), hint = el('div', { class: 'muted', style: 'font-size:13px' });
+  p1.oninput = () => { hint.textContent = p1.value ? vStrength(p1.value) : ''; };
+  const go = el('button', { class: 'primary', onclick: async () => {
+    msg.className = 'msg'; if (p1.value.length < 14) return show_(msg, 'The new passphrase needs at least 14 characters.', false); if (p1.value !== p2.value) return show_(msg, 'The two passphrases do not match.', false);
+    go.disabled = true; show_(msg, 'Re-encrypting everything... please wait.', true);
+    try {
+      const salt = vB64(vRnd(16)), pepper = vB64(vRnd(32)), key = await vDerive(p1.value, salt, pepper, V_ITER), check = await vSeal(key, { ok: 'BISS vault' }, 'check');
+      const entries = []; for (const x of V.entries) { const d = await vOpen(V.key, x.blob, x.id); entries.push({ id: x.id, blob: await vSeal(key, d, x.id) }); }
+      gs('vaultRotate', [{ salt: salt, pepper: pepper, check: check, entries: entries }], r => { V.meta = { salt: r.salt, pepper: r.pepper, check: r.check, iter: r.iter }; V.entries = r.entries || []; V.key = key; V.panel = null; vaultWipe(); toastV('The passphrase was changed. Tell the other admins in person.'); render(); }, e => { go.disabled = false; vErr(msg)(e); });
+    } catch (e) { go.disabled = false; vErr(msg)(e); }
+  } }, 'Change passphrase');
+  box.append(el('h3', { style: 'font-size:22px;color:var(--brown);margin:0 0 6px' }, 'Change the vault passphrase'), el('p', { class: 'muted', style: 'font-size:14px' }, 'Everything is re-encrypted with the new passphrase. Tell the other admins the new one in person. Do it whenever an admin leaves.'),
+    el('label', { for: 'v_n1' }, 'New passphrase'), p1, hint, el('label', { for: 'v_n2' }, 'Type it again'), p2, msg, el('div', { class: 'actions' }, go, el('button', { class: 'ghost', onclick: () => { V.panel = null; render(); } }, 'Cancel')));
+}
+
+function renderVaultLog(box) {
+  box.append(el('h3', { style: 'font-size:22px;color:var(--brown);margin:0 0 6px' }, 'Vault activity'), el('p', { class: 'muted', style: 'font-size:14px' }, 'Who opened, copied or changed what. Passwords are never recorded here. Last 60 events.'));
+  const holder = el('div', {}); box.append(holder);
+  const paint = () => { holder.textContent = ''; const rows = V.activity || [];
+    holder.append(el('div', { class: 'wrap' }, el('table', { class: 'expt', style: 'min-width:0' }, el('thead', {}, el('tr', {}, ['When', 'Admin', 'What', 'Subscription', 'Login'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, rows.length ? rows.map(r => el('tr', {}, el('td', {}, r.at), el('td', {}, r.who), el('td', {}, r.action), el('td', {}, r.subscription), el('td', {}, r.label))) : [el('tr', {}, el('td', { colspan: 5 }, 'Nothing yet.'))])))); };
+  if (V.activity) paint(); else gs('vaultActivity', [], r => { V.activity = r; paint(); }, e => { holder.append(el('div', { class: 'msg err', style: 'display:block' }, (e && e.message) || 'Could not load.')); });
+}
+
+
+// "Sending..." animation: the cowboy throws a paper plane while the email goes out, then it flies off the screen.
+function sendAnim(doneText) {
+  const text = el('div', { class: 'sa-text', 'aria-live': 'polite' }, 'Sending', el('span', { class: 'sa-dots', 'aria-hidden': 'true' }, el('span', {}, '.'), el('span', {}, '.'), el('span', {}, '.'))), sub = el('div', { class: 'sa-sub' }, '');
+  const box = el('div', { class: 'sa', role: 'status' }, el('div', { class: 'sa-card' },
+    el('div', { class: 'sa-stage', 'aria-hidden': 'true' }, el('span', { class: 'sa-cow' }, '🤠'), el('span', { class: 'sa-plane' }, '✈️')), text, sub));
+  document.body.append(box);
+  const t0 = Date.now();
+  let closed = false;
+  return {
+    done(ok) {
+      const go = () => {
+        if (closed) return; closed = true;
+        if (!ok) { box.remove(); return; }
+        text.textContent = 'Sent!'; sub.textContent = doneText || 'Your reminder is on its way.'; box.classList.add('done');
+        setTimeout(() => box.remove(), 2000);
+      };
+      const wait = 1300 - (Date.now() - t0);
+      if (wait > 0) setTimeout(go, wait); else go();
+    }
+  };
+}
+function renderMail(m) {
+  let act = [], soon = [], keep = [];
+  const pick = el('select', { id: 'm_pick', 'aria-label': 'Fill in from a subscription' });
+  // Rebuilt from the sheet data every time the page is shown and again as soon as fresh data arrives, so the list is always current.
+  const fillPick = () => {
+    act = state.requests.filter(r => r.Status === 'Active' && r['Renewal date']);
+    soon = keepExpiring('soon');
+    const soonNames = soon.map(x => String(x.subscription).toLowerCase());
+    const actNames = act.map(r => String(r.Subscription).toLowerCase());
+    keep = (state.subscriptions || []).filter(x => x.tab === 'Keep' && actNames.indexOf(String(x.subscription).toLowerCase()) < 0 && soonNames.indexOf(String(x.subscription).toLowerCase()) < 0);
+    const keepLabel = x => x.subscription + (x.manager ? ' (' + x.manager + ')' : '') + (x.renewal ? ', until ' + x.renewal : ', no exact end date');
+    pick.textContent = '';
+    pick.append(el('option', { value: '' }, 'Fill in from a subscription...'),
+      el('optgroup', { label: 'Ending within 60 days (' + soon.length + ')' }, soon.length
+        ? soon.map((x, i) => el('option', { value: 'S' + i }, x.subscription + (x.manager ? ' (' + x.manager + ')' : '') + ', ' + (x.days === 0 ? 'ends today' : x.days + ' day' + (x.days === 1 ? '' : 's') + ' left') + ' (until ' + x.renewal + ')'))
+        : [el('option', { value: '', disabled: 'disabled' }, 'Nothing ends within 60 days')]),
+      act.length ? el('optgroup', { label: 'Requested in this app' }, act.map(r => el('option', { value: r.ID }, r.Subscription + ' (' + r['Requester name'] + ', until ' + r['Renewal date'] + ')'))) : null,
+      el('optgroup', { label: 'Keep (green) list' }, keep.map((x, i) => el('option', { value: 'K' + i }, keepLabel(x)))));
+  };
+  fillPick();
+  gs('getData', [], d => { if (d && d.subscriptions && state) { state.subscriptions = d.subscriptions; if (d.requests) state.requests = d.requests; if (view === 'mail' && document.body.contains(pick)) { const v = pick.value; fillPick(); pick.value = v; } } }, () => {});
+  const book = el('datalist', { id: 'm_list' });
+  const email = el('input', { id: 'm_email', type: 'email', list: 'm_list', autocomplete: 'off', placeholder: 'Start typing a name or an address' }), uname = el('input', { id: 'm_name' }), sub = el('input', { id: 'm_sub' }),
+    dept = el('input', { id: 'm_dept' }), end = el('input', { id: 'm_end', type: 'date' }), msg = el('div', { class: 'msg', role: 'alert' });
+  const fillBook = () => { book.textContent = ''; (state.addressBook || []).forEach(p => book.append(el('option', { value: p.email }, p.name || p.email))); };
+  const nameFromBook = () => { const p = (state.addressBook || []).find(x => x.email === email.value.trim().toLowerCase()); if (p && !uname.value) uname.value = p.name || ''; };
+  email.oninput = nameFromBook; email.onchange = nameFromBook;
+  if (state.addressBook) fillBook(); else gs('listAddressBook', [], r => { state.addressBook = r; fillBook(); }, () => { state.addressBook = []; });
+  const fillKeep = k => {
+      sub.value = k.subscription; dept.value = k.department || ''; uname.value = k.manager || ''; end.value = k.renewal || '';
+      const hit = (state.addressBook || []).find(p => (p.name || '').toLowerCase() === String(k.manager || '').trim().toLowerCase());
+      email.value = hit ? hit.email : '';
+      show_(msg, k.renewal ? 'Filled in from the Keep list. Check the email address.' :
+        'Filled in from the Keep list. The sheet has no exact end date' + (k.renewalText ? ' (it says "' + k.renewalText + '")' : '') + ', so enter it before sending.', !!k.renewal);
+  };
+  pick.onchange = () => {
+    if (/^S\d+$/.test(pick.value)) { const k = soon[Number(pick.value.slice(1))]; if (k) fillKeep(k); return; }
+    if (/^K\d+$/.test(pick.value)) { const k = keep[Number(pick.value.slice(1))]; if (k) fillKeep(k); return; }
+    const r = act.find(x => x.ID === pick.value); if (!r) return;
+    email.value = r['Requester email']; uname.value = r['Requester name']; sub.value = r.Subscription; dept.value = r.Department; end.value = r['Renewal date']; };
+  const admins = (state.adminChoices && state.adminChoices.length ? state.adminChoices : [{ name: me.name, email: state.adminEmail }]);
+  const boxes = admins.map((a, i) => { const cb = el('input', { type: 'checkbox', id: 'cc' + i, value: a.email, }); cb.checked = true; return cb; });
+  const copyBox = el('div', { style: 'margin:6px 0 16px' }, admins.map((a, i) => el('label', { for: 'cc' + i, class: 'pick' }, boxes[i], el('span', {}, a.name || a.email, el('small', {}, a.email)))));
+  const sendAs = el('select', { id: 'm_as', 'aria-label': 'Send the reminder as' }, admins.map(a => el('option', (a.email || '').toLowerCase() === (state.adminEmail || '').toLowerCase() ? { value: a.email, selected: 'selected' } : { value: a.email }, (a.name || a.email) + ' (' + a.email + ')')));
+  const formNow = () => ({ email: email.value, userName: uname.value, subscription: sub.value, department: dept.value, endDate: end.value, sendAs: sendAs.value });
+  const snap = () => JSON.stringify(formNow());
+  let edited = null;   // { snap } while the email on the right is open for editing
+  const pSubj = el('input', { id: 'p_subj', maxlength: '200', 'aria-label': 'Subject' }), pBody = el('textarea', { id: 'p_body', rows: '18', maxlength: '6000', 'aria-label': 'Email text', style: 'min-height:340px;font-family:inherit;line-height:1.5' });
+  const pHint = el('p', { class: 'muted', style: 'font-size:14px;margin:0' }, 'Fill in the form, then press "Edit the email". The message appears here and you can change anything before it is sent.');
+  const pBox = el('div', { style: 'display:none' });
+  const pLine = el('p', { class: 'muted', style: 'font-size:14px;margin:0 0 8px' });
+  const edit = el('button', { class: 'ghost', onclick: () => {
+    edit.disabled = true; msg.className = 'msg';
+    gs('previewReminder', [formNow()], d => { edit.disabled = false; edited = { snap: snap() }; pSubj.value = d.subject; pBody.value = d.body; pHint.style.display = 'none'; pBox.style.display = 'block'; pLine.textContent = 'To: ' + d.to; send.textContent = 'Send the edited email'; },
+      e => { edit.disabled = false; show_(msg, (e && e.message || String(e)).replace(/^Error:\s*/, ''), false); });
+  } }, 'Edit the email');
+  const pReset = el('button', { class: 'ghost', onclick: () => edit.click() }, 'Start again from the form');
+  const pClose = el('button', { class: 'ghost', onclick: () => { edited = null; pBox.style.display = 'none'; pHint.style.display = ''; send.textContent = 'Send reminder'; } }, 'Use the standard email');
+  const pSend = el('button', { class: 'primary', onclick: () => send.click() }, 'Send the edited email');
+  pBox.append(pLine, el('label', { for: 'p_subj' }, 'Subject'), pSubj, el('label', { for: 'p_body' }, 'Email'), pBody,
+    el('div', { class: 'pbar' }, pSend, el('div', { class: 'psec' }, pReset, pClose),
+      el('p', { class: 'muted', style: 'font-size:13px;margin:2px 0 0;line-height:1.5' }, 'This is exactly what is sent, to the subscriber and to the admins ticked on the left. "Start again from the form" replaces your edits.')));
+  const send = el('button', { class: 'primary', onclick: () => {
+    msg.className = 'msg';
+    const copyTo = boxes.filter(b => b.checked).map(b => b.value);
+    const payload = Object.assign(formNow(), { copyTo: copyTo });
+    if (edited) {
+      if (edited.snap !== snap()) return show_(msg, 'The form was changed after the email was written. Press "Start again from the form" (this replaces your edits) or change the form back.', false);
+      payload.customSubject = pSubj.value; payload.customBody = pBody.value;
+    }
+    send.disabled = true; const an = sendAnim();
+    gs('sendReminder', [payload], r => { send.disabled = false; an.done(!r.warning);
+      show_(msg, 'Reminder sent to ' + email.value + (r.copies && r.copies.length ? ' and a copy to ' + r.copies.join(', ') : '') + (r.days < 0 ? ' (ended ' + (-r.days) + ' days ago).' : ' (' + r.days + ' days left).') + (r.warning ? ' ' + r.warning : ''), !r.warning);
+    }, e => { send.disabled = false; an.done(false); show_(msg, (e && e.message || String(e)).replace(/^Error:\s*/, ''), false); });
+  } }, 'Send reminder');
+  const lab = (t, id) => el('label', { for: id }, t);
+  if (prefill) { const k = prefill; prefill = null; setTimeout(() => fillKeep(k), 0); }
+  m.append(el('div', { class: 'mailgrid' }, el('div', { style: 'background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 26px 26px' },
+    el('h2', { style: 'font-size:28px;color:var(--brown);margin-top:18px' }, 'Send a reminder'),
+    el('p', { class: 'muted', style: 'font-size:14px' }, 'Type the subscriber\'s email address. The reminder goes to them, and a copy goes to ' + admins.map(a => a.email).join(' and ') + ' (untick an admin below to leave them out). Reminders at 60, 30 and 15 days and on the due date are sent automatically every morning.'),
+    pick, lab('Subscriber email', 'm_email'), email, book, lab('Subscriber name', 'm_name'), uname,
+    lab('Subscription', 'm_sub'), sub, lab('Department (optional)', 'm_dept'), dept,
+    lab('Subscription ends on', 'm_end'), end, lab('Send the reminder as (replies and the contact address go to this admin)', 'm_as'), sendAs, lab('Send a copy to these admins'), copyBox, msg, el('div', { class: 'actions' }, edit, send)),
+    el('div', { style: 'background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 26px 26px' },
+      el('h2', { style: 'font-size:28px;color:var(--brown);margin-top:18px' }, 'The email'), pHint, pBox)));
+}
+
+function dayDiff(iso) { const t = new Date(iso + 'T12:00:00'); return Math.round((t - new Date()) / 86400000); }
+function keepRows() { return (state.subscriptions || []).filter(x => x.tab === 'Keep'); }
+function keepExpiring(kind) {
+  const rows = keepRows().map(x => Object.assign({ days: x.renewal ? dayDiff(x.renewal) : null }, x));
+  if (kind === 'due') return keepExpiring('soon').concat(keepExpiring('ended'));
+  if (kind === 'soon') return rows.filter(x => x.days !== null && x.days >= 0 && x.days <= 60).sort((a, b) => a.days - b.days);
+  if (kind === 'ended') return rows.filter(x => x.days !== null && x.days < 0).sort((a, b) => b.days - a.days);
+  if (kind === 'none') return rows.filter(x => x.days === null);
+  return rows.sort((a, b) => (a.days === null) - (b.days === null) || a.days - b.days);
+}
+function renderExpiring(m) {
+  expFilter = 'soon';
+  m.append(el('p', { class: 'muted', style: 'font-size:14px;margin:0 0 12px' }, 'Counted from today, ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'));
+  const rows = keepExpiring(expFilter);
+  if (!rows.length) return m.append(el('div', { class: 'wrap' }, el('div', { class: 'empty' }, el('div', { class: 'shape' }), 'Nothing here.')));
+  const money = x => (x.amount === '' || x.amount == null ? '' : x.amount + ' ' + x.currency);
+  const head = ['Ends on', 'Subscription', 'Manager', 'Department', 'Price', 'Details', 'Status', 'Action'];
+  const row = x => {
+    const cls = x.days === null ? 'b-None' : x.days < 0 ? 'b-Ended' : x.days <= 60 ? 'b-Soon' : 'b-Ok';
+    const txt = x.days === null ? 'No exact date' : x.days < 0 ? 'Ended ' + (-x.days) + ' days ago' : x.days === 0 ? 'Ends today' : x.days + ' days left';
+    return el('tr', {},
+      el('td', { 'data-label': 'Ends on' }, x.renewal || x.renewalText || ''),
+      el('td', { 'data-label': 'Subscription' }, el('b', {}, x.subscription), x.website ? el('div', { class: 'muted' }, x.website) : ''),
+      el('td', { 'data-label': 'Manager' }, x.manager || ''), el('td', { 'data-label': 'Department' }, x.department || ''),
+      el('td', { 'data-label': 'Price' }, money(x), x.sek ? el('div', { class: 'muted' }, '≈ ' + Number(x.sek).toLocaleString('sv-SE') + ' SEK') : ''),
+      el('td', { 'data-label': 'Details' }, x.note || ''),
+      el('td', { 'data-label': 'Status' }, el('span', { class: 'badge ' + cls }, txt)),
+      el('td', { 'data-label': 'Action' }, el('button', { class: 'ghost mini', onclick: () => { prefill = x; view = 'mail'; render(); } }, 'Send reminder')));
+  };
+  const widths = ['10%', '17%', '11%', '11%', '11%', '13%', '14%', '13%'];
+  m.append(el('div', { class: 'wrap', style: 'max-height:none' }, el('table', { class: 'expt' }, el('colgroup', {}, widths.map(w => el('col', { style: 'width:' + w }))), el('thead', {}, el('tr', {}, head.map(h => el('th', { scope: 'col' }, h)))), el('tbody', {}, rows.map(row)))));
+}
+
+function renderSubs(m) {
+  const subs = state.subscriptions || [];
+  const byTab = {}; let total = 0;
+  subs.forEach(s => { byTab[s.tab] = (byTab[s.tab] || 0) + 1; if (s.tab !== 'Already cancelled' && Number(s.sek)) total += Number(s.sek); });
+  m.append(el('div', { class: 'tools' }, el('input', { placeholder: 'Search subscriptions, departments, managers...', 'aria-label': 'Search', value: search, style: 'max-width:460px',
+    oninput: e => { search = e.target.value; fill(); } })));
+  const holder = el('div', { class: 'wrap' }); m.append(holder);
+  function fill() {
+    const q = search.toLowerCase(); holder.textContent = '';
+    const rows = subs.filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+    if (!rows.length) return holder.append(el('div', { class: 'empty' }, el('div', { class: 'shape' }), 'Nothing matches your search.'));
+    const t = el('table', {}, el('thead', {}, el('tr', {}, ['Subscription', 'Group', 'Department', 'Manager', 'Amount', 'Approx. SEK', 'Status'].map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, rows.map(s => el('tr', {},
+        el('td', { 'data-label': 'Subscription' }, el('b', {}, s.subscription)), el('td', { 'data-label': 'Group' }, s.tab), el('td', { 'data-label': 'Department' }, s.department), el('td', { 'data-label': 'Manager' }, s.manager),
+        el('td', { 'data-label': 'Amount' }, (s.amount === '' ? '' : s.amount + ' ' + s.currency)), el('td', { 'data-label': 'Approx. SEK' }, s.sek === '' ? '' : Number(s.sek).toLocaleString('sv-SE')), el('td', { 'data-label': 'Status' }, s.status)))));
+    holder.append(t);
+  }
+  fill();
+}
+</script>
+</body>
+</html>
