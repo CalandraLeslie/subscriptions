@@ -50,7 +50,7 @@ function testGuardAllowed() {   // one mail arrives at each allowed address
  * (it asks for permission to send email), then Deploy > Manage deployments > New version.
  * Run setup() again after pasting a new version: it installs the sheet trigger for the Decision dropdown.
  */
-const APP_VERSION = 'v68 beta: admin emails only';
+const APP_VERSION = 'v70 beta: admin emails only';
 const TZ = 'Europe/Stockholm';
 
 const TAB = {
@@ -126,7 +126,7 @@ function readAdmins_() {
 
 // The address people open. Paste your web app link here (Deploy > Manage deployments > Web app URL, ending in /exec).
 // If this stays empty the script guesses it, and the guess is a /dev link that only YOU can open when you are testing.
-const WEB_APP_URL = 'https://script.google.com/a/macros/bisstockholm.se/s/AKfycbyEpgU50mBxQk2L3lNtGxekH8JSxEbj2HGEyaLdFKczZPCYphnhG4-K-C_-R7QjggU8fw/exec';
+const WEB_APP_URL = 'https://script.google.com/a/macros/bisstockholm.se/s/AKfycbyNBT2NKmdNfwC1RumZsMTJgOM8aibuFc-1yLx2KdewwcN-GTa2GBmo3mYGzrbRQSb3yg/exec';
 function appUrl_() { if (WEB_APP_URL) return WEB_APP_URL; try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } }
 function appUrlProblem_() {
   const u = appUrl_();
@@ -888,13 +888,13 @@ function readSubscriptions_() {
   TAB.STATUS.forEach(t => {
     const sh = ss.getSheetByName(t);
     if (!sh || sh.getLastRow() < 4) return;
-    sh.getRange(4, 1, sh.getLastRow() - 3, 15).getValues().forEach(r => {
+    sh.getRange(4, 1, sh.getLastRow() - 3, 15).getValues().forEach((r, i) => {
       if (!r[0]) return;
       const rn = r[11];
       let renewal = '';
       if (rn instanceof Date) renewal = Utilities.formatDate(rn, TZ, 'yyyy-MM-dd');
       else if (/^\d{4}-\d{2}-\d{2}$/.test(String(rn || '').trim())) renewal = String(rn).trim();
-      out.push({ tab: t.replace(/\s*\(.*\)/, ''), subscription: r[0], amount: r[5], currency: r[6],
+      out.push({ sheet: t, row: 4 + i, tab: t.replace(/\s*\(.*\)/, ''), subscription: r[0], amount: r[5], currency: r[6],
         sek: r[7], manager: r[8], department: r[9], status: r[10], website: r[2], note: r[4], renewal: renewal, renewalText: rn instanceof Date ? '' : String(rn || '') });
     });
   });
@@ -1036,6 +1036,130 @@ function onRequestsEdit(e) {
     if (who && allowed.indexOf(who) < 0) return say('Only an administrator can decide this request.');
     const warn = finishDecision_(sh, f, approver, v === 'Approve' ? 'Approved' : 'Denied', '');
     say(warn || (v === 'Approve' ? 'Approved. It is now active, a copy was added to Keep, and emails were sent.' : 'Declined.'));
+  } finally { lock.releaseLock(); }
+}
+
+/* ================= remove entries (any status) =================
+   Every admin can remove a request (any status) or a row on any of the five subscription lists.
+   A copy of the removed entry is first written to the "Removed entries" tab, so nothing is lost for good. */
+const REMOVED_TAB = 'Removed entries';
+function removedSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(REMOVED_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(REMOVED_TAB);
+    sh.getRange(1, 1, 1, 4).setValues([['Removed at', 'Removed by', 'From', 'Entry (all columns, separated by " | ")']])
+      .setFontWeight('bold').setBackground('#1F3864').setFontColor('#FFFFFF');
+    sh.setFrozenRows(1); sh.setColumnWidths(1, 3, 190); sh.setColumnWidth(4, 760);
+  }
+  return sh;
+}
+function archiveRemoved_(by, from, values) {
+  const txt = values.map(v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v == null ? '' : v)).join(' | ');
+  removedSheet_().appendRow([new Date(), by, from, String(txt).slice(0, 4000).replace(/^([=+\-@])/, "'$1")]);
+}
+
+// Removes a request whatever its status (waiting, approved, active or declined). If it was approved or active it is also taken off the Keep (green) list.
+function removeRequest(id) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can remove entries.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = reqSheet_(), f = findRequest_(sh, id), st = f.row[COL.Status];
+    if (st === 'Active' || st === 'Approved') removeFromKeep_(f.row);
+    archiveRemoved_(s.email, TAB.REQ + ' (' + st + ')', f.row);
+    sh.deleteRow(f.line);
+    try { logSheet_().appendRow([new Date(), s.email, 'Removed request: ' + f.row[COL.Subscription], 'Removed', id, 'removed']); } catch (e) {}
+    return { ok: true, warning: '' };
+  } finally { lock.releaseLock(); }
+}
+
+// Removes one row (and the thin spacer row under it) from one of the five subscription lists.
+function removeSubscription(sheetName, row, name) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can remove entries.');
+  if (TAB.STATUS.indexOf(sheetName) < 0) throw new Error('That list was not found.');
+  row = Number(row);
+  if (!(row >= 4)) throw new Error('That entry was not found.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
+    if (!sh || row > sh.getLastRow()) throw new Error('That entry was not found. Reload the page and try again.');
+    const width = sheetName === TAB.REQUESTED ? 16 : 15;
+    const vals = sh.getRange(row, 1, 1, width).getValues()[0];
+    if (String(vals[0]).trim().toLowerCase() !== String(name || '').trim().toLowerCase())
+      throw new Error('The sheet changed while you were looking at it. Reload the page and try again.');
+    const spacer = row < sh.getLastRow() && !String(sh.getRange(row + 1, 1).getValue()).trim();
+    archiveRemoved_(s.email, sheetName, vals);
+    sh.getRange(row, 1, spacer ? 2 : 1, width).deleteCells(SpreadsheetApp.Dimension.ROWS);
+    try { logSheet_().appendRow([new Date(), s.email, 'Removed from ' + sheetName + ': ' + vals[0], 'Removed', 'REMOVED:' + sheetName + ':' + vals[0], 'removed']); } catch (e) {}
+    return { ok: true, warning: '' };
+  } finally { lock.releaseLock(); }
+}
+
+/* ================= edit dates (admins) =================
+   An admin can change the start date and the renewal date of an active subscription (Requests tab and its Keep row),
+   or the renewal date of any row on the five subscription lists. Reminders then follow the new date. */
+function checkedDate_(s, label) {
+  const d = parseDate_(s);
+  if (!d) throw new Error('Choose a valid ' + label + '.');
+  const y = d.getFullYear();
+  if (y < 2000 || y > 2100) throw new Error('The ' + label + ' does not look right. Check the year.');
+  return d;
+}
+
+// Changes the "Active from" and "Renewal date" of an active request. Also updates its row on Keep (green), and lets reminders start again for the new date.
+function updateRequestDates(id, startStr, endStr) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can change dates.');
+  const start = checkedDate_(startStr, 'start date'), end = checkedDate_(endStr, 'renewal date');
+  if (dayNum_(end) <= dayNum_(start)) throw new Error('The renewal date must be after the start date.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = reqSheet_(), f = findRequest_(sh, id), r = f.row;
+    if (r[COL.Status] !== 'Active') throw new Error('Only active subscriptions have dates to change. Approve and activate it first.');
+    const old = (r[COL['Activated on']] instanceof Date ? Utilities.formatDate(r[COL['Activated on']], TZ, 'yyyy-MM-dd') : String(r[COL['Activated on']] || '-')) + ' to ' +
+      (r[COL['Renewal date']] instanceof Date ? Utilities.formatDate(r[COL['Renewal date']], TZ, 'yyyy-MM-dd') : String(r[COL['Renewal date']] || '-'));
+    sh.getRange(f.line, COL['Activated on'] + 1, 1, 2).setValues([[start, end]]).setNumberFormat('yyyy-mm-dd');
+    const keep = SpreadsheetApp.getActive().getSheetByName(TAB.KEEP);
+    if (keep && keep.getLastRow() >= 4) {
+      const cells = keep.getRange(4, 1, keep.getLastRow() - 3, 10).getValues();
+      const nm = String(r[COL.Subscription]).trim().toLowerCase(), dp = String(r[COL.Department]).trim().toLowerCase();
+      for (let k = 0; k < cells.length; k++)
+        if (String(cells[k][0]).trim().toLowerCase() === nm && String(cells[k][9]).trim().toLowerCase() === dp) { keep.getRange(4 + k, 12).setValue(end).setNumberFormat('yyyy-mm-dd'); break; }
+    }
+    // reminders already sent for the old date must not block the new date
+    const log = logSheet_();
+    if (log.getLastRow() > 1) {
+      const rg = log.getRange(2, 5, log.getLastRow() - 1, 2), vals = rg.getValues(); let changed = false;
+      vals.forEach(v => { if (String(v[0]).indexOf(id + ':') === 0 && v[1] === 'sent') { v[1] = 'reset (dates changed)'; changed = true; } });
+      if (changed) rg.setValues(vals);
+    }
+    try { log.appendRow([new Date(), s.email, 'Dates changed: ' + r[COL.Subscription] + ' (was ' + old + ')', 'Dates changed', id, 'changed']); } catch (e) {}
+    return { ok: true, warning: '' };
+  } finally { lock.releaseLock(); }
+}
+
+// Changes (or clears) the renewal date of one row on one of the five subscription lists.
+function updateSubscriptionRenewal(sheetName, row, name, endStr) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can change dates.');
+  if (TAB.STATUS.indexOf(sheetName) < 0) throw new Error('That list was not found.');
+  row = Number(row);
+  if (!(row >= 4)) throw new Error('That entry was not found.');
+  const blank = !String(endStr || '').trim();
+  const end = blank ? null : checkedDate_(endStr, 'renewal date');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
+    if (!sh || row > sh.getLastRow()) throw new Error('That entry was not found. Reload the page and try again.');
+    if (String(sh.getRange(row, 1).getValue()).trim().toLowerCase() !== String(name || '').trim().toLowerCase())
+      throw new Error('The sheet changed while you were looking at it. Reload the page and try again.');
+    const cell = sh.getRange(row, 12), was = cell.getValue();
+    if (end) cell.setValue(end).setNumberFormat('yyyy-mm-dd'); else cell.clearContent();
+    const wasTxt = was instanceof Date ? Utilities.formatDate(was, TZ, 'yyyy-MM-dd') : String(was || '-');
+    try { logSheet_().appendRow([new Date(), s.email, 'Renewal date changed on ' + sheetName + ': ' + name + ' (was ' + wasTxt + ', now ' + (end ? Utilities.formatDate(end, TZ, 'yyyy-MM-dd') : 'empty') + ')', 'Dates changed', 'DATES:' + sheetName + ':' + name, 'changed']); } catch (e) {}
+    return { ok: true, warning: '' };
   } finally { lock.releaseLock(); }
 }
 
