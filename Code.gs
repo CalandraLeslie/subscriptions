@@ -50,7 +50,7 @@ function testGuardAllowed() {   // one mail arrives at each allowed address
  * (it asks for permission to send email), then Deploy > Manage deployments > New version.
  * Run setup() again after pasting a new version: it installs the sheet trigger for the Decision dropdown.
  */
-const APP_VERSION = 'v70 beta: admin emails only';
+const APP_VERSION = 'v72 beta: admin emails only';
 const TZ = 'Europe/Stockholm';
 
 const TAB = {
@@ -126,7 +126,7 @@ function readAdmins_() {
 
 // The address people open. Paste your web app link here (Deploy > Manage deployments > Web app URL, ending in /exec).
 // If this stays empty the script guesses it, and the guess is a /dev link that only YOU can open when you are testing.
-const WEB_APP_URL = 'https://script.google.com/a/macros/bisstockholm.se/s/AKfycbyNBT2NKmdNfwC1RumZsMTJgOM8aibuFc-1yLx2KdewwcN-GTa2GBmo3mYGzrbRQSb3yg/exec';
+const WEB_APP_URL = 'https://script.google.com/a/macros/bisstockholm.se/s/AKfycbxuPkolrrcwvA_ng7T42DwnlCjMnJY6TOQ7eBS2gJ56QtHMbHciWCfK_ee9yqvcLsMRqg/exec';
 function appUrl_() { if (WEB_APP_URL) return WEB_APP_URL; try { return ScriptApp.getService().getUrl(); } catch (e) { return ''; } }
 function appUrlProblem_() {
   const u = appUrl_();
@@ -1159,6 +1159,73 @@ function updateSubscriptionRenewal(sheetName, row, name, endStr) {
     if (end) cell.setValue(end).setNumberFormat('yyyy-mm-dd'); else cell.clearContent();
     const wasTxt = was instanceof Date ? Utilities.formatDate(was, TZ, 'yyyy-MM-dd') : String(was || '-');
     try { logSheet_().appendRow([new Date(), s.email, 'Renewal date changed on ' + sheetName + ': ' + name + ' (was ' + wasTxt + ', now ' + (end ? Utilities.formatDate(end, TZ, 'yyyy-MM-dd') : 'empty') + ')', 'Dates changed', 'DATES:' + sheetName + ':' + name, 'changed']); } catch (e) {}
+    return { ok: true, warning: '' };
+  } finally { lock.releaseLock(); }
+}
+
+// An admin edits the information of one row on the five subscription lists.
+// f = { subscription, website, note, amount, currency, manager, department, status, renewal }. Approx. SEK is worked out again from amount and currency.
+function updateSubscription(sheetName, row, origName, f) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can edit subscriptions.');
+  if (TAB.STATUS.indexOf(sheetName) < 0) throw new Error('That list was not found.');
+  row = Number(row);
+  if (!(row >= 4)) throw new Error('That entry was not found.');
+  f = f || {};
+  const name = clean_(f.subscription);
+  if (!name) throw new Error('The subscription needs a name.');
+  const amtTxt = String(f.amount == null ? '' : f.amount).replace(/[\s,]/g, '.').replace(/\.(?=.*\.)/g, '');
+  const amount = amtTxt === '' ? '' : Number(amtTxt);
+  if (amount !== '' && (!isFinite(amount) || amount < 0)) throw new Error('The amount must be a number.');
+  const cur = clean_(f.currency).toUpperCase().slice(0, 8);
+  const end = String(f.renewal || '').trim() ? checkedDate_(f.renewal, 'renewal date') : null;
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
+    if (!sh || row > sh.getLastRow()) throw new Error('That entry was not found. Reload the page and try again.');
+    const before = sh.getRange(row, 1, 1, 12).getValues()[0];
+    if (String(before[0]).trim().toLowerCase() !== String(origName || '').trim().toLowerCase())
+      throw new Error('The sheet changed while you were looking at it. Reload the page and try again.');
+    const put = (col, v) => sh.getRange(row, col).setValue(v);
+    put(1, name); put(3, clean_(f.website)); put(5, clean_(f.note)); put(6, amount); put(7, cur);
+    put(9, clean_(f.manager)); put(10, clean_(f.department)); put(11, clean_(f.status));
+    const sek = sekValue_(amount, cur);
+    if (sek !== '') put(8, sek); else if (amount === '') put(8, '');
+    const cell = sh.getRange(row, 12);
+    if (end) cell.setValue(end).setNumberFormat('yyyy-mm-dd'); else cell.clearContent();
+    const lab = ['Subscription', '', 'Website', '', 'Note', 'Amount', 'Currency', 'Approx. SEK', 'Manager', 'Department', 'Status', 'Renewal date'];
+    const after = sh.getRange(row, 1, 1, 12).getValues()[0], show = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v == null ? '' : v);
+    const changes = [];
+    after.forEach((v, k) => { if (lab[k] && show(v) !== show(before[k])) changes.push(lab[k] + ': ' + (show(before[k]) || '-') + ' > ' + (show(v) || '-')); });
+    try { logSheet_().appendRow([new Date(), s.email, 'Edited on ' + sheetName + ': ' + String(before[0]) + (changes.length ? ' (' + changes.join('; ') + ')' : ' (no changes)'), 'Edited', 'EDIT:' + sheetName + ':' + name, 'changed']); } catch (e) {}
+    return { ok: true, warning: '' };
+  } finally { lock.releaseLock(); }
+}
+
+// An admin edits a request that is still waiting for a decision (New or Forwarded).
+// f = { name, email, department, subscription, usedFor, website, price, currency, length, startDate }
+function updateRequest(id, f) {
+  const s = auth_();
+  if (s.role !== 'admin') throw new Error('Only an admin can edit requests.');
+  f = f || {};
+  const need = { name: 'the requester name', email: 'the requester email', department: 'the department', subscription: 'the subscription name', usedFor: 'what it is used for', price: 'the price', currency: 'the currency', length: 'the length' };
+  Object.keys(need).forEach(k => { if (!String(f[k] == null ? '' : f[k]).trim()) throw new Error('Please fill in ' + need[k] + '.'); });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email).trim())) throw new Error('Enter a valid email address.');
+  const price = Number(String(f.price).replace(/\s/g, '').replace(',', '.'));
+  if (!isFinite(price) || price < 0) throw new Error('The price must be a number.');
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = reqSheet_(), found = findRequest_(sh, id), st = found.row[COL.Status];
+    if (st !== 'New' && st !== 'Pending' && st !== 'Forwarded') throw new Error('This request has already been decided, so it can no longer be edited. Use Undo first if you need to change it.');
+    const vals = { 'Requester name': clean_(f.name), 'Requester email': clean_(f.email), 'Department': clean_(f.department), 'Subscription': clean_(f.subscription),
+      'Used for': clean_(f.usedFor), 'Website': clean_(f.website), 'Price': price, 'Currency': clean_(f.currency).toUpperCase(), 'Length': clean_(f.length), 'Start date': clean_(f.startDate) };
+    const changes = [];
+    Object.keys(vals).forEach(h => {
+      const was = found.row[COL[h]];
+      if (String(was == null ? '' : was) !== String(vals[h])) changes.push(h + ': ' + (String(was == null ? '' : was) || '-') + ' > ' + (String(vals[h]) || '-'));
+      sh.getRange(found.line, COL[h] + 1).setValue(vals[h]);
+    });
+    try { logSheet_().appendRow([new Date(), s.email, 'Request edited: ' + found.row[COL.Subscription] + (changes.length ? ' (' + changes.join('; ') + ')' : ' (no changes)'), 'Request edited', id, 'changed']); } catch (e) {}
     return { ok: true, warning: '' };
   } finally { lock.releaseLock(); }
 }
